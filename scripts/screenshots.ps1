@@ -18,7 +18,9 @@ $shots = @(
   @{ Name = 'screenshot-1-button.png';  Page = 'shot.html'; Mode = 'button';  Size = '1280,800' },
   @{ Name = 'screenshot-2-speed.png';   Page = 'shot.html'; Mode = 'menu';    Size = '1280,800' },
   @{ Name = 'screenshot-3-theater.png'; Page = 'shot.html'; Mode = 'theater'; Size = '1280,800' },
-  @{ Name = 'promo-tile-440x280.png';   Page = 'tile.html'; Mode = '';        Size = '440,280' }
+  @{ Name = 'promo-tile-440x280.png';   Page = 'tile.html'; Mode = '';        Size = '440,280' },
+  # Usa screenshot-2-speed.png della stessa lingua: deve restare dopo gli screenshot.
+  @{ Name = 'marquee-1400x560.png';     Page = 'marquee.html'; Mode = '';     Size = '1400,560' }
 )
 
 foreach ($lang in 'en', 'it') {

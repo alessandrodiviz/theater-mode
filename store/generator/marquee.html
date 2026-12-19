@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  Riquadro promozionale maxi 1400×560 (generato da scripts/screenshots.ps1). Parametro: ?lang=en|it
+  Usa lo screenshot del menu velocità della stessa lingua, quindi va generato dopo gli screenshot.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1400px; height: 560px; overflow: hidden; }
+  body {
+    position: relative; box-sizing: border-box; color: #fff;
+    background: radial-gradient(90% 140% at 0% 0%, #1c3b5a 0%, #12141a 55%), #12141a;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  .copy { position: absolute; left: 80px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 22px; margin-bottom: 26px; }
+  .brand img { width: 96px; height: 96px; filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)); }
+  h1 { margin: 0; font-size: 54px; line-height: 1; font-weight: 800; letter-spacing: -.01em; }
+  h1 span { color: #3ea6ff; }
+  .tagline { margin: 0 0 28px; font-size: 24px; line-height: 1.35; color: #d5dbe4; }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  li { display: flex; align-items: center; gap: 12px; font-size: 19px; color: #c4cbd6; }
+  li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #3ea6ff; box-shadow: 0 0 0 4px rgba(62,166,255,.18); }
+  .window {
+    position: absolute; right: 70px; top: 70px; width: 680px; border-radius: 14px; overflow: hidden;
+    background: #202329; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #2a2e36; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #4a4f59; }
+  .window img { display: block; width: 680px; height: 425px; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="../../icons/icon128.png" alt=""><h1>Theater <span>Mode</span></h1></div>
+    <p class="tagline" id="tagline"></p>
+    <ul id="features"></ul>
+  </div>
+  <div class="window"><div class="bar"><i></i><i></i><i></i></div><img id="shot" alt=""></div>
+  <script>
+    const TEXT = {
+      en: {
+        tagline: 'Any video on the web, full-window, in a resizable window of its own.',
+        features: ['Works on any site, embedded players included', 'Playback speed from 0.1× to 16×', 'Full controls and keyboard shortcuts'],
+      },
+      it: {
+        tagline: 'Qualsiasi video del web a tutta finestra, in una finestra dedicata e ridimensionabile.',
+        features: ['Funziona su ogni sito, anche nei player incorporati', 'Velocità di riproduzione da 0,1× a 16×', 'Controlli completi e scorciatoie da tastiera'],
+      },
+    };
+    const lang = new URLSearchParams(location.search).get('lang') === 'it' ? 'it' : 'en';
+    document.documentElement.lang = lang;
+    document.getElementById('tagline').textContent = TEXT[lang].tagline;
+    for (const f of TEXT[lang].features) {
+      document.getElementById('features').append(Object.assign(document.createElement('li'), { textContent: f }));
+    }
+    document.getElementById('shot').src = `../${lang}/screenshot-2-speed.png`;
+  </script>
+</body>
+</html>

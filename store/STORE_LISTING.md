@@ -63,6 +63,7 @@ Nessun dato raccolto, nessun server esterno, nessuna pubblicità.
 - Icona (uguale per tutte le lingue): `icons/icon128.png`
 - Screenshot (1280×800): `store/<lingua>/screenshot-1-button.png`, `screenshot-2-speed.png`, `screenshot-3-theater.png`
 - Riquadro promozionale piccolo (440×280): `store/<lingua>/promo-tile-440x280.png`
+- Riquadro promozionale maxi (1400×560, facoltativo): `store/<lingua>/marquee-1400x560.png`
 
 con `<lingua>` = `en` per la scheda inglese e `it` per quella italiana. Per rigenerarle dopo modifiche
 all'interfaccia o alle traduzioni:

@@ -1,0 +1,12 @@
+# Pacchetti generati da scripts/package.ps1
+dist/
+*.zip
+*.crx
+
+# Chiave privata di firma: non va mai pubblicata
+*.pem
+
+# File di sistema
+Thumbs.db
+Desktop.ini
+.DS_Store

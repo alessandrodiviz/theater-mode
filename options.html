@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Theater Mode — Opzioni</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #1a73e8; --muted: #5f6368; --line: rgba(128,128,128,.25); }
+    @media (prefers-color-scheme: dark) { :root { --accent: #8ab4f8; --muted: #9aa0a6; } }
+    body { margin: 0; padding: 16px 20px 20px; min-width: 420px; font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+    h2 { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    h2:first-child { margin-top: 0; }
+    label.opt { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+    label.opt input { margin-top: 3px; accent-color: var(--accent); }
+    .desc { display: block; color: var(--muted); font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 4px 0; vertical-align: top; }
+    td:first-child { width: 42%; white-space: nowrap; }
+    kbd { display: inline-block; min-width: 18px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font: 12px ui-monospace, Consolas, monospace; text-align: center; }
+    a { color: var(--accent); cursor: pointer; }
+    #saved { margin-left: 8px; color: var(--accent); font-size: 12px; opacity: 0; transition: opacity .3s; }
+    #saved.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <h2>Comportamento <span id="saved">Salvato</span></h2>
+  <label class="opt">
+    <input type="checkbox" id="usePopupWindow">
+    <span>Apri il video in una finestra popup dedicata
+      <span class="desc">La scheda viene spostata in una finestra senza barre; il video segue le dimensioni della finestra. All'uscita torna nella finestra di origine. Se disattivato, il video riempie la scheda corrente.</span></span>
+  </label>
+  <label class="opt">
+    <input type="checkbox" id="showButton">
+    <span>Mostra il pulsante "Theater" sopra i video
+      <span class="desc">Compare in alto a destra quando il mouse passa sopra un video.</span></span>
+  </label>
+  <label class="opt">
+    <input type="checkbox" id="rememberSpeed">
+    <span>Ricorda l'ultima velocità di riproduzione
+      <span class="desc">La velocità scelta viene applicata automaticamente all'ingresso in modalità teatro.</span></span>
+  </label>
+
+  <h2>Scorciatoie in modalità teatro</h2>
+  <table>
+    <tr><td><kbd>Spazio</kbd> <kbd>K</kbd></td><td>Riproduci / pausa</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Indietro / avanti 5 s</td></tr>
+    <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Indietro / avanti 10 s</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd> · rotella</td><td>Volume</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Audio on/off</td></tr>
+    <tr><td><kbd>-</kbd> <kbd>+</kbd> (o <kbd>&lt;</kbd> <kbd>&gt;</kbd>)</td><td>Velocità −/+ 0,25×</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Velocità normale (1×)</td></tr>
+    <tr><td><kbd>0</kbd>…<kbd>9</kbd> · <kbd>Home</kbd> <kbd>End</kbd></td><td>Salta a 0–90% · inizio / fine</td></tr>
+    <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Fotogramma precedente / successivo (in pausa)</td></tr>
+    <tr><td><kbd>F</kbd> · doppio click</td><td>Schermo intero</td></tr>
+    <tr><td><kbd>P</kbd></td><td>Picture-in-Picture</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Esci da schermo intero / dalla modalità teatro</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Attiva/disattiva sul video principale (<a id="shortcuts">modifica</a>)</td></tr>
+  </table>
+  <script src="options.js"></script>
+</body>
+</html>

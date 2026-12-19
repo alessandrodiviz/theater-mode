@@ -13,6 +13,13 @@ $files = @(
   'icons/icon16.png', 'icons/icon32.png', 'icons/icon48.png', 'icons/icon128.png'
 )
 
+# Tutte le traduzioni: _locales/<lingua>/messages.json (manifest.json ha default_locale).
+$locales = Join-Path $root '_locales'
+if (-not (Test-Path $locales)) { throw 'Cartella mancante: _locales' }
+$files += Get-ChildItem $locales -Recurse -File | ForEach-Object {
+  $_.FullName.Substring($root.Length + 1).Replace('\', '/')
+}
+
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
 $zipPath = Join-Path $dist "theater-mode-$version.zip"

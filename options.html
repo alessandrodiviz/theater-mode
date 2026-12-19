@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="it">
+<html>
 <head>
   <meta charset="utf-8">
-  <title>Theater Mode — Opzioni</title>
+  <title>Theater Mode</title>
   <style>
     :root { color-scheme: light dark; --accent: #1a73e8; --muted: #5f6368; --line: rgba(128,128,128,.25); }
     @media (prefers-color-scheme: dark) { :root { --accent: #8ab4f8; --muted: #9aa0a6; } }
@@ -22,38 +22,38 @@
   </style>
 </head>
 <body>
-  <h2>Comportamento <span id="saved">Salvato</span></h2>
+  <h2><span data-i18n="optBehavior"></span> <span id="saved" data-i18n="optSaved"></span></h2>
   <label class="opt">
     <input type="checkbox" id="usePopupWindow">
-    <span>Apri il video in una finestra popup dedicata
-      <span class="desc">La scheda viene spostata in una finestra senza barre; il video segue le dimensioni della finestra. All'uscita torna nella finestra di origine. Se disattivato, il video riempie la scheda corrente.</span></span>
+    <span><span data-i18n="optPopupLabel"></span>
+      <span class="desc" data-i18n="optPopupDesc"></span></span>
   </label>
   <label class="opt">
     <input type="checkbox" id="showButton">
-    <span>Mostra il pulsante "Theater" sopra i video
-      <span class="desc">Compare in alto a destra quando il mouse passa sopra un video.</span></span>
+    <span><span data-i18n="optButtonLabel"></span>
+      <span class="desc" data-i18n="optButtonDesc"></span></span>
   </label>
   <label class="opt">
     <input type="checkbox" id="rememberSpeed">
-    <span>Ricorda l'ultima velocità di riproduzione
-      <span class="desc">La velocità scelta viene applicata automaticamente all'ingresso in modalità teatro.</span></span>
+    <span><span data-i18n="optSpeedLabel"></span>
+      <span class="desc" data-i18n="optSpeedDesc"></span></span>
   </label>
 
-  <h2>Scorciatoie in modalità teatro</h2>
+  <h2 data-i18n="optShortcuts"></h2>
   <table>
-    <tr><td><kbd>Spazio</kbd> <kbd>K</kbd></td><td>Riproduci / pausa</td></tr>
-    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Indietro / avanti 5 s</td></tr>
-    <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td>Indietro / avanti 10 s</td></tr>
-    <tr><td><kbd>↑</kbd> <kbd>↓</kbd> · rotella</td><td>Volume</td></tr>
-    <tr><td><kbd>M</kbd></td><td>Audio on/off</td></tr>
-    <tr><td><kbd>-</kbd> <kbd>+</kbd> (o <kbd>&lt;</kbd> <kbd>&gt;</kbd>)</td><td>Velocità −/+ 0,25×</td></tr>
-    <tr><td><kbd>R</kbd></td><td>Velocità normale (1×)</td></tr>
-    <tr><td><kbd>0</kbd>…<kbd>9</kbd> · <kbd>Home</kbd> <kbd>End</kbd></td><td>Salta a 0–90% · inizio / fine</td></tr>
-    <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Fotogramma precedente / successivo (in pausa)</td></tr>
-    <tr><td><kbd>F</kbd> · doppio click</td><td>Schermo intero</td></tr>
-    <tr><td><kbd>P</kbd></td><td>Picture-in-Picture</td></tr>
-    <tr><td><kbd>Esc</kbd></td><td>Esci da schermo intero / dalla modalità teatro</td></tr>
-    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Attiva/disattiva sul video principale (<a id="shortcuts">modifica</a>)</td></tr>
+    <tr><td><kbd data-i18n="keySpace"></kbd> <kbd>K</kbd></td><td data-i18n="scPlayPause"></td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td data-i18n="scSeek5"></td></tr>
+    <tr><td><kbd>J</kbd> <kbd>L</kbd></td><td data-i18n="scSeek10"></td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd> · <span data-i18n="keyWheel"></span></td><td data-i18n="scVolume"></td></tr>
+    <tr><td><kbd>M</kbd></td><td data-i18n="scMute"></td></tr>
+    <tr><td><kbd>-</kbd> <kbd>+</kbd> (<span data-i18n="keyOr"></span> <kbd>&lt;</kbd> <kbd>&gt;</kbd>)</td><td data-i18n="scSpeed"></td></tr>
+    <tr><td><kbd>R</kbd></td><td data-i18n="scSpeedReset"></td></tr>
+    <tr><td><kbd>0</kbd>…<kbd>9</kbd> · <kbd>Home</kbd> <kbd>End</kbd></td><td data-i18n="scJump"></td></tr>
+    <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td data-i18n="scFrame"></td></tr>
+    <tr><td><kbd>F</kbd> · <span data-i18n="keyDoubleClick"></span></td><td data-i18n="scFullscreen"></td></tr>
+    <tr><td><kbd>P</kbd></td><td data-i18n="scPip"></td></tr>
+    <tr><td><kbd>Esc</kbd></td><td data-i18n="scEsc"></td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td><span data-i18n="scToggle"></span> (<a id="shortcuts" data-i18n="scEditShortcut"></a>)</td></tr>
   </table>
   <script src="options.js"></script>
 </body>

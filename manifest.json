@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Theater Mode Universale",
+  "name": "__MSG_extName__",
   "short_name": "Theater Mode",
   "version": "1.0.0",
-  "description": "Modalità teatro per qualsiasi video: il video riempie una finestra popup ridimensionabile, con controlli e velocità di riproduzione.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "minimum_chrome_version": "114",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["<all_urls>"],
@@ -21,7 +22,7 @@
     }
   ],
   "action": {
-    "default_title": "Theater Mode: attiva/disattiva sul video principale (Alt+Shift+T)",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -32,7 +33,7 @@
   "commands": {
     "toggle-theater": {
       "suggested_key": { "default": "Alt+Shift+T" },
-      "description": "Attiva/disattiva la modalità teatro sul video principale"
+      "description": "__MSG_commandToggle__"
     }
   },
   "options_ui": {

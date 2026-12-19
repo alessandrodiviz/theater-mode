@@ -195,6 +195,16 @@
     chrome.storage.onChanged.addListener(onStorageChanged);
   } catch (_) { /* contesto dell'estensione non disponibile */ }
 
+  // Testi localizzati (_locales/<lingua>/messages.json). Se il contesto dell'estensione
+  // non è più valido (estensione aggiornata), getMessage lancia: ripiega sul nome della chiave.
+  function t(key, ...subs) {
+    try {
+      return chrome.i18n.getMessage(key, subs.map(String)) || key;
+    } catch (_) {
+      return key;
+    }
+  }
+
   function send(msg) {
     try {
       return chrome.runtime.sendMessage(msg).catch(() => null);
@@ -433,10 +443,10 @@
     host.style.setProperty('display', 'none', 'important');
     const root = host.attachShadow({ mode: 'closed' });
     addStyles(root, BUTTON_CSS);
-    const b = el('button', { class: 'tm-btn', type: 'button', title: 'Modalità teatro (Alt+Shift+T)' },
-      icon(ICON.theater), el('span', { text: 'Theater' }));
-    for (const t of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'contextmenu']) {
-      b.addEventListener(t, (e) => e.stopPropagation());
+    const b = el('button', { class: 'tm-btn', type: 'button', title: t('btnTitle') },
+      icon(ICON.theater), el('span', { text: t('btnLabel') }));
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'contextmenu']) {
+      b.addEventListener(type, (e) => e.stopPropagation());
     }
     b.addEventListener('click', (e) => {
       e.preventDefault();
@@ -673,14 +683,14 @@
     const v = s.video;
     v.volume = clamp(Math.round(vol * 100) / 100, 0, 1);
     v.muted = v.volume === 0;
-    osd(s, `Volume ${Math.round(v.volume * 100)}%`);
+    osd(s, t('osdVolume', Math.round(v.volume * 100)));
   }
 
   function toggleMute(s) {
     const v = s.video;
     v.muted = !v.muted;
     if (!v.muted && v.volume === 0) v.volume = 0.5;
-    osd(s, v.muted ? 'Audio disattivato' : `Volume ${Math.round(v.volume * 100)}%`);
+    osd(s, v.muted ? t('osdMuted') : t('osdVolume', Math.round(v.volume * 100)));
   }
 
   function setSpeed(rate, showOsd = true) {
@@ -769,39 +779,39 @@
     ui.osd = el('div', { class: 'osd' });
 
     ui.title = el('div', { class: 'title', text: document.title || location.hostname });
-    ui.exitTop = el('button', { class: 'exit-text', type: 'button', title: 'Esci dalla modalità teatro (Esc)' }, icon(ICON.close), el('span', { text: 'Esci' }));
+    ui.exitTop = el('button', { class: 'exit-text', type: 'button', title: t('uiExitTitle') }, icon(ICON.close), el('span', { text: t('uiExitLabel') }));
     ui.exitTop.addEventListener('click', () => exit(), sig);
     ui.top = el('div', { class: 'top' }, ui.title, ui.exitTop);
 
-    ui.seek = el('input', { class: 'seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': 'Posizione' });
+    ui.seek = el('input', { class: 'seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': t('uiSeekLabel') });
     ui.seek.addEventListener('pointerdown', () => { s.dragging = true; }, sig);
     ui.seek.addEventListener('input', () => {
       s.dragging = true;
       const range = timeRange(s.video);
       if (!range) return;
-      const t = range.start + (ui.seek.value / 1000) * (range.end - range.start);
+      const pos = range.start + (ui.seek.value / 1000) * (range.end - range.start);
       ui.seek.style.setProperty('--p', `${ui.seek.value / 10}%`);
-      seekTo(s, t);
-      ui.time.textContent = range.live ? 'LIVE' : `${fmtTime(t)} / ${fmtTime(range.end)}`;
+      seekTo(s, pos);
+      ui.time.textContent = range.live ? t('uiLive') : `${fmtTime(pos)} / ${fmtTime(range.end)}`;
     }, sig);
     ui.seek.addEventListener('change', () => { s.dragging = false; syncTime(s); }, sig);
     ui.seek.addEventListener('pointerup', () => { s.dragging = false; }, sig);
 
-    ui.play = button('Riproduci/Pausa (Spazio)', ICON.play, () => togglePlay(s));
-    ui.back = button(`Indietro ${SEEK_STEP} s (J)`, ICON.replay, () => seekBy(s, -SEEK_STEP), 'opt');
-    ui.fwd = button(`Avanti ${SEEK_STEP} s (L)`, ICON.forward, () => seekBy(s, SEEK_STEP), 'opt');
-    ui.mute = button('Disattiva audio (M)', ICON.volume, () => toggleMute(s));
-    ui.vol = el('input', { class: 'vol opt', type: 'range', min: '0', max: '1', step: '0.01', 'aria-label': 'Volume' });
+    ui.play = button(t('uiPlayPauseTitle'), ICON.play, () => togglePlay(s));
+    ui.back = button(t('uiBackTitle', SEEK_STEP), ICON.replay, () => seekBy(s, -SEEK_STEP), 'opt');
+    ui.fwd = button(t('uiForwardTitle', SEEK_STEP), ICON.forward, () => seekBy(s, SEEK_STEP), 'opt');
+    ui.mute = button(t('uiMuteTitle'), ICON.volume, () => toggleMute(s));
+    ui.vol = el('input', { class: 'vol opt', type: 'range', min: '0', max: '1', step: '0.01', 'aria-label': t('uiVolumeLabel') });
     ui.vol.addEventListener('input', () => {
       s.video.volume = Number(ui.vol.value);
       s.video.muted = s.video.volume === 0;
     }, sig);
     ui.time = el('div', { class: 'time', text: '0:00 / 0:00' });
 
-    ui.slower = button(`Più lento (−)`, ICON.minus, () => stepSpeed(s, -1));
-    ui.faster = button(`Più veloce (+)`, ICON.plus, () => stepSpeed(s, 1));
+    ui.slower = button(t('uiSlowerTitle'), ICON.minus, () => stepSpeed(s, -1));
+    ui.faster = button(t('uiFasterTitle'), ICON.plus, () => stepSpeed(s, 1));
     ui.rateLabel = el('span', { text: '1×' });
-    ui.rate = el('button', { class: 'rate', type: 'button', title: 'Velocità di riproduzione' }, icon(ICON.speed), ui.rateLabel);
+    ui.rate = el('button', { class: 'rate', type: 'button', title: t('uiSpeedMenuTitle') }, icon(ICON.speed), ui.rateLabel);
     ui.rate.addEventListener('click', () => toggleMenu(s), sig);
 
     ui.presets = SPEED_PRESETS.map((r) => {
@@ -810,18 +820,18 @@
       b.addEventListener('click', () => setSpeed(r), sig);
       return b;
     });
-    ui.fine = el('input', { class: 'fine', type: 'range', min: '0.25', max: '4', step: '0.05', 'aria-label': 'Velocità' });
+    ui.fine = el('input', { class: 'fine', type: 'range', min: '0.25', max: '4', step: '0.05', 'aria-label': t('uiSpeedLabel') });
     ui.fine.addEventListener('input', () => setSpeed(Number(ui.fine.value), false), sig);
     ui.fineLabel = el('span', { class: 'fine-label' });
     ui.menu = el('div', { class: 'menu' },
-      el('div', { class: 'menu-title', text: 'Velocità di riproduzione' }),
+      el('div', { class: 'menu-title', text: t('uiSpeedMenuTitle') }),
       el('div', { class: 'presets' }, ...ui.presets),
       el('div', { class: 'fine-row' }, ui.fine, ui.fineLabel));
     ui.speed = el('div', { class: 'speed' }, ui.slower, ui.rate, ui.faster, ui.menu);
 
-    ui.pip = button('Picture-in-Picture (P)', ICON.pip, () => togglePip(s), 'opt');
-    ui.fs = button('Schermo intero (F)', ICON.fullscreen, () => toggleFullscreen(s));
-    ui.exit = button('Esci dalla modalità teatro (Esc)', ICON.close, () => exit());
+    ui.pip = button(t('uiPipTitle'), ICON.pip, () => togglePip(s), 'opt');
+    ui.fs = button(t('uiFullscreenTitle'), ICON.fullscreen, () => toggleFullscreen(s));
+    ui.exit = button(t('uiExitTitle'), ICON.close, () => exit());
 
     ui.bottom = el('div', { class: 'bottom' },
       el('div', { class: 'seekrow' }, ui.seek),
@@ -854,8 +864,8 @@
       bar.addEventListener('mouseleave', () => { s.overBar = false; poke(s); }, sig);
     }
     // Impedisce che gli eventi arrivino agli handler della pagina (che potrebbero mettere in pausa, ecc.).
-    for (const t of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'contextmenu', 'wheel', 'touchstart', 'touchend']) {
-      ui.wrap.addEventListener(t, (e) => e.stopPropagation(), sig);
+    for (const type of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'contextmenu', 'wheel', 'touchstart', 'touchend']) {
+      ui.wrap.addEventListener(type, (e) => e.stopPropagation(), sig);
     }
 
     let resizeTimer = 0;
@@ -895,7 +905,7 @@
   function syncPlay(s) {
     const paused = s.video.paused || s.video.ended;
     setIcon(s.ui.play, paused ? ICON.play : ICON.pause);
-    s.ui.play.title = paused ? 'Riproduci (Spazio)' : 'Pausa (Spazio)';
+    s.ui.play.title = paused ? t('uiPlayTitle') : t('uiPauseTitle');
   }
 
   function syncTime(s) {
@@ -921,7 +931,7 @@
     ui.seek.value = String(Math.round(p * 1000));
     ui.seek.style.setProperty('--p', `${p * 100}%`);
     ui.seek.style.setProperty('--b', `${b * 100}%`);
-    ui.time.textContent = range.live ? 'LIVE' : `${fmtTime(v.currentTime)} / ${fmtTime(range.end)}`;
+    ui.time.textContent = range.live ? t('uiLive') : `${fmtTime(v.currentTime)} / ${fmtTime(range.end)}`;
   }
 
   function syncVolume(s) {
@@ -931,7 +941,7 @@
     s.ui.vol.style.setProperty('--p', `${vol * 100}%`);
     s.ui.vol.style.setProperty('--b', `${vol * 100}%`);
     setIcon(s.ui.mute, vol === 0 ? ICON.mute : vol < 0.5 ? ICON.volumeLow : ICON.volume);
-    s.ui.mute.title = v.muted ? 'Riattiva audio (M)' : 'Disattiva audio (M)';
+    s.ui.mute.title = v.muted ? t('uiUnmuteTitle') : t('uiMuteTitle');
   }
 
   function syncSpeed(s) {
@@ -947,7 +957,7 @@
 
   function syncFullscreen(s) {
     setIcon(s.ui.fs, s.fullscreen ? ICON.fullscreenExit : ICON.fullscreen);
-    s.ui.fs.title = s.fullscreen ? 'Esci da schermo intero (F)' : 'Schermo intero (F)';
+    s.ui.fs.title = s.fullscreen ? t('uiExitFullscreenTitle') : t('uiFullscreenTitle');
   }
 
   function syncAll(s) {

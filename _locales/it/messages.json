@@ -1,0 +1,231 @@
+{
+  "extName": {
+    "message": "Theater Mode Universale",
+    "description": "Nome dell'estensione (manifest e Chrome Web Store)."
+  },
+  "extDescription": {
+    "message": "Modalità teatro per qualsiasi video: il video riempie una finestra popup ridimensionabile, con controlli e velocità di riproduzione.",
+    "description": "Descrizione breve del manifest (max 132 caratteri)."
+  },
+  "actionTitle": {
+    "message": "Theater Mode: attiva/disattiva sul video principale (Alt+Shift+T)",
+    "description": "Tooltip dell'icona dell'estensione nella barra degli strumenti."
+  },
+  "commandToggle": {
+    "message": "Attiva/disattiva la modalità teatro sul video principale",
+    "description": "Descrizione della scorciatoia in chrome://extensions/shortcuts."
+  },
+
+  "btnLabel": {
+    "message": "Theater",
+    "description": "Testo del pulsante che compare sopra i video."
+  },
+  "btnTitle": {
+    "message": "Modalità teatro (Alt+Shift+T)",
+    "description": "Tooltip del pulsante sopra i video."
+  },
+  "uiExitLabel": {
+    "message": "Esci",
+    "description": "Testo del pulsante di uscita in alto a destra."
+  },
+  "uiExitTitle": {
+    "message": "Esci dalla modalità teatro (Esc)",
+    "description": "Tooltip dei pulsanti di uscita."
+  },
+  "uiSeekLabel": {
+    "message": "Posizione",
+    "description": "Etichetta accessibile della barra di avanzamento."
+  },
+  "uiPlayPauseTitle": {
+    "message": "Riproduci/Pausa (Spazio)",
+    "description": "Tooltip iniziale del pulsante play/pausa."
+  },
+  "uiPlayTitle": {
+    "message": "Riproduci (Spazio)",
+    "description": "Tooltip del pulsante play quando il video è in pausa."
+  },
+  "uiPauseTitle": {
+    "message": "Pausa (Spazio)",
+    "description": "Tooltip del pulsante pausa quando il video è in riproduzione."
+  },
+  "uiBackTitle": {
+    "message": "Indietro $SECONDS$ s (J)",
+    "description": "Tooltip del pulsante per tornare indietro.",
+    "placeholders": { "seconds": { "content": "$1", "example": "10" } }
+  },
+  "uiForwardTitle": {
+    "message": "Avanti $SECONDS$ s (L)",
+    "description": "Tooltip del pulsante per andare avanti.",
+    "placeholders": { "seconds": { "content": "$1", "example": "10" } }
+  },
+  "uiMuteTitle": {
+    "message": "Disattiva audio (M)",
+    "description": "Tooltip del pulsante audio quando l'audio è attivo."
+  },
+  "uiUnmuteTitle": {
+    "message": "Riattiva audio (M)",
+    "description": "Tooltip del pulsante audio quando l'audio è disattivato."
+  },
+  "uiVolumeLabel": {
+    "message": "Volume",
+    "description": "Etichetta accessibile del cursore del volume."
+  },
+  "uiLive": {
+    "message": "LIVE",
+    "description": "Indicatore al posto del tempo per le dirette."
+  },
+  "uiSlowerTitle": {
+    "message": "Più lento (−)",
+    "description": "Tooltip del pulsante per ridurre la velocità."
+  },
+  "uiFasterTitle": {
+    "message": "Più veloce (+)",
+    "description": "Tooltip del pulsante per aumentare la velocità."
+  },
+  "uiSpeedMenuTitle": {
+    "message": "Velocità di riproduzione",
+    "description": "Titolo del menu delle velocità e tooltip del pulsante che lo apre."
+  },
+  "uiSpeedLabel": {
+    "message": "Velocità",
+    "description": "Etichetta accessibile del cursore di regolazione fine della velocità."
+  },
+  "uiPipTitle": {
+    "message": "Picture-in-Picture (P)",
+    "description": "Tooltip del pulsante Picture-in-Picture."
+  },
+  "uiFullscreenTitle": {
+    "message": "Schermo intero (F)",
+    "description": "Tooltip del pulsante schermo intero."
+  },
+  "uiExitFullscreenTitle": {
+    "message": "Esci da schermo intero (F)",
+    "description": "Tooltip del pulsante schermo intero quando la finestra è già a schermo intero."
+  },
+  "osdVolume": {
+    "message": "Volume $PERCENT$%",
+    "description": "Messaggio a schermo quando cambia il volume.",
+    "placeholders": { "percent": { "content": "$1", "example": "50" } }
+  },
+  "osdMuted": {
+    "message": "Audio disattivato",
+    "description": "Messaggio a schermo quando l'audio viene disattivato."
+  },
+
+  "optLang": {
+    "message": "it",
+    "description": "Codice lingua per l'attributo lang della pagina delle opzioni."
+  },
+  "optTitle": {
+    "message": "Theater Mode — Opzioni",
+    "description": "Titolo della pagina delle opzioni."
+  },
+  "optBehavior": {
+    "message": "Comportamento",
+    "description": "Intestazione della sezione delle impostazioni."
+  },
+  "optSaved": {
+    "message": "Salvato",
+    "description": "Conferma mostrata dopo il salvataggio di un'impostazione."
+  },
+  "optPopupLabel": {
+    "message": "Apri il video in una finestra popup dedicata",
+    "description": "Opzione usePopupWindow."
+  },
+  "optPopupDesc": {
+    "message": "La scheda viene spostata in una finestra senza barre; il video segue le dimensioni della finestra. All'uscita torna nella finestra di origine. Se disattivato, il video riempie la scheda corrente.",
+    "description": "Spiegazione dell'opzione usePopupWindow."
+  },
+  "optButtonLabel": {
+    "message": "Mostra il pulsante \"Theater\" sopra i video",
+    "description": "Opzione showButton."
+  },
+  "optButtonDesc": {
+    "message": "Compare in alto a destra quando il mouse passa sopra un video.",
+    "description": "Spiegazione dell'opzione showButton."
+  },
+  "optSpeedLabel": {
+    "message": "Ricorda l'ultima velocità di riproduzione",
+    "description": "Opzione rememberSpeed."
+  },
+  "optSpeedDesc": {
+    "message": "La velocità scelta viene applicata automaticamente all'ingresso in modalità teatro.",
+    "description": "Spiegazione dell'opzione rememberSpeed."
+  },
+  "optShortcuts": {
+    "message": "Scorciatoie in modalità teatro",
+    "description": "Intestazione della tabella delle scorciatoie."
+  },
+  "keySpace": {
+    "message": "Spazio",
+    "description": "Nome del tasto barra spaziatrice."
+  },
+  "keyWheel": {
+    "message": "rotella",
+    "description": "Rotella del mouse."
+  },
+  "keyOr": {
+    "message": "o",
+    "description": "Congiunzione tra due alternative di tasti."
+  },
+  "keyDoubleClick": {
+    "message": "doppio click",
+    "description": "Doppio click del mouse."
+  },
+  "scPlayPause": {
+    "message": "Riproduci / pausa",
+    "description": "Scorciatoia play/pausa."
+  },
+  "scSeek5": {
+    "message": "Indietro / avanti 5 s",
+    "description": "Scorciatoia frecce sinistra/destra."
+  },
+  "scSeek10": {
+    "message": "Indietro / avanti 10 s",
+    "description": "Scorciatoia J/L."
+  },
+  "scVolume": {
+    "message": "Volume",
+    "description": "Scorciatoia frecce su/giù."
+  },
+  "scMute": {
+    "message": "Audio on/off",
+    "description": "Scorciatoia M."
+  },
+  "scSpeed": {
+    "message": "Velocità −/+ 0,25×",
+    "description": "Scorciatoia -/+."
+  },
+  "scSpeedReset": {
+    "message": "Velocità normale (1×)",
+    "description": "Scorciatoia R."
+  },
+  "scJump": {
+    "message": "Salta a 0–90% · inizio / fine",
+    "description": "Scorciatoie 0–9, Home, End."
+  },
+  "scFrame": {
+    "message": "Fotogramma precedente / successivo (in pausa)",
+    "description": "Scorciatoie virgola/punto."
+  },
+  "scFullscreen": {
+    "message": "Schermo intero",
+    "description": "Scorciatoia F."
+  },
+  "scPip": {
+    "message": "Picture-in-Picture",
+    "description": "Scorciatoia P."
+  },
+  "scEsc": {
+    "message": "Esci da schermo intero / dalla modalità teatro",
+    "description": "Scorciatoia Esc."
+  },
+  "scToggle": {
+    "message": "Attiva/disattiva sul video principale",
+    "description": "Scorciatoia globale Alt+Shift+T."
+  },
+  "scEditShortcut": {
+    "message": "modifica",
+    "description": "Link alla pagina chrome://extensions/shortcuts."
+  }
+}

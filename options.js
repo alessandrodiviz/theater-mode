@@ -1,5 +1,12 @@
 'use strict';
 
+// Testi localizzati: ogni elemento con data-i18n riceve il messaggio corrispondente.
+document.documentElement.lang = chrome.i18n.getMessage('optLang');
+document.title = chrome.i18n.getMessage('optTitle');
+for (const node of document.querySelectorAll('[data-i18n]')) {
+  node.textContent = chrome.i18n.getMessage(node.dataset.i18n);
+}
+
 const DEFAULTS = { usePopupWindow: true, showButton: true, rememberSpeed: false };
 const saved = document.getElementById('saved');
 let savedTimer = 0;

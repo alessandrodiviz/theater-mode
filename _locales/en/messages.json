@@ -1,0 +1,231 @@
+{
+  "extName": {
+    "message": "Universal Theater Mode",
+    "description": "Extension name (manifest and Chrome Web Store)."
+  },
+  "extDescription": {
+    "message": "Theater mode for any video: the video fills a resizable popup window, with playback controls and speed.",
+    "description": "Short manifest description (max 132 characters)."
+  },
+  "actionTitle": {
+    "message": "Theater Mode: toggle on the main video (Alt+Shift+T)",
+    "description": "Tooltip of the extension icon in the toolbar."
+  },
+  "commandToggle": {
+    "message": "Toggle theater mode on the main video",
+    "description": "Shortcut description in chrome://extensions/shortcuts."
+  },
+
+  "btnLabel": {
+    "message": "Theater",
+    "description": "Label of the button shown over videos."
+  },
+  "btnTitle": {
+    "message": "Theater mode (Alt+Shift+T)",
+    "description": "Tooltip of the button shown over videos."
+  },
+  "uiExitLabel": {
+    "message": "Exit",
+    "description": "Label of the exit button at the top right."
+  },
+  "uiExitTitle": {
+    "message": "Exit theater mode (Esc)",
+    "description": "Tooltip of the exit buttons."
+  },
+  "uiSeekLabel": {
+    "message": "Position",
+    "description": "Accessible label of the seek bar."
+  },
+  "uiPlayPauseTitle": {
+    "message": "Play/Pause (Space)",
+    "description": "Initial tooltip of the play/pause button."
+  },
+  "uiPlayTitle": {
+    "message": "Play (Space)",
+    "description": "Tooltip of the play button while the video is paused."
+  },
+  "uiPauseTitle": {
+    "message": "Pause (Space)",
+    "description": "Tooltip of the pause button while the video is playing."
+  },
+  "uiBackTitle": {
+    "message": "Back $SECONDS$ s (J)",
+    "description": "Tooltip of the seek-back button.",
+    "placeholders": { "seconds": { "content": "$1", "example": "10" } }
+  },
+  "uiForwardTitle": {
+    "message": "Forward $SECONDS$ s (L)",
+    "description": "Tooltip of the seek-forward button.",
+    "placeholders": { "seconds": { "content": "$1", "example": "10" } }
+  },
+  "uiMuteTitle": {
+    "message": "Mute (M)",
+    "description": "Tooltip of the audio button while sound is on."
+  },
+  "uiUnmuteTitle": {
+    "message": "Unmute (M)",
+    "description": "Tooltip of the audio button while sound is muted."
+  },
+  "uiVolumeLabel": {
+    "message": "Volume",
+    "description": "Accessible label of the volume slider."
+  },
+  "uiLive": {
+    "message": "LIVE",
+    "description": "Shown instead of the time for live streams."
+  },
+  "uiSlowerTitle": {
+    "message": "Slower (−)",
+    "description": "Tooltip of the speed-down button."
+  },
+  "uiFasterTitle": {
+    "message": "Faster (+)",
+    "description": "Tooltip of the speed-up button."
+  },
+  "uiSpeedMenuTitle": {
+    "message": "Playback speed",
+    "description": "Title of the speed menu and tooltip of the button that opens it."
+  },
+  "uiSpeedLabel": {
+    "message": "Speed",
+    "description": "Accessible label of the fine speed slider."
+  },
+  "uiPipTitle": {
+    "message": "Picture-in-Picture (P)",
+    "description": "Tooltip of the Picture-in-Picture button."
+  },
+  "uiFullscreenTitle": {
+    "message": "Full screen (F)",
+    "description": "Tooltip of the full screen button."
+  },
+  "uiExitFullscreenTitle": {
+    "message": "Exit full screen (F)",
+    "description": "Tooltip of the full screen button while the window is already full screen."
+  },
+  "osdVolume": {
+    "message": "Volume $PERCENT$%",
+    "description": "On-screen message when the volume changes.",
+    "placeholders": { "percent": { "content": "$1", "example": "50" } }
+  },
+  "osdMuted": {
+    "message": "Muted",
+    "description": "On-screen message when sound is muted."
+  },
+
+  "optLang": {
+    "message": "en",
+    "description": "Language code for the lang attribute of the options page."
+  },
+  "optTitle": {
+    "message": "Theater Mode — Options",
+    "description": "Title of the options page."
+  },
+  "optBehavior": {
+    "message": "Behavior",
+    "description": "Heading of the settings section."
+  },
+  "optSaved": {
+    "message": "Saved",
+    "description": "Confirmation shown after a setting is saved."
+  },
+  "optPopupLabel": {
+    "message": "Open the video in a dedicated popup window",
+    "description": "usePopupWindow option."
+  },
+  "optPopupDesc": {
+    "message": "The tab moves to a window without toolbars; the video follows the window size. On exit it returns to its original window. When off, the video fills the current tab.",
+    "description": "Explanation of the usePopupWindow option."
+  },
+  "optButtonLabel": {
+    "message": "Show the \"Theater\" button over videos",
+    "description": "showButton option."
+  },
+  "optButtonDesc": {
+    "message": "Appears at the top right when the mouse is over a video.",
+    "description": "Explanation of the showButton option."
+  },
+  "optSpeedLabel": {
+    "message": "Remember the last playback speed",
+    "description": "rememberSpeed option."
+  },
+  "optSpeedDesc": {
+    "message": "The chosen speed is applied automatically when entering theater mode.",
+    "description": "Explanation of the rememberSpeed option."
+  },
+  "optShortcuts": {
+    "message": "Shortcuts in theater mode",
+    "description": "Heading of the shortcuts table."
+  },
+  "keySpace": {
+    "message": "Space",
+    "description": "Name of the space bar key."
+  },
+  "keyWheel": {
+    "message": "wheel",
+    "description": "Mouse wheel."
+  },
+  "keyOr": {
+    "message": "or",
+    "description": "Conjunction between two alternative keys."
+  },
+  "keyDoubleClick": {
+    "message": "double-click",
+    "description": "Mouse double-click."
+  },
+  "scPlayPause": {
+    "message": "Play / pause",
+    "description": "Play/pause shortcut."
+  },
+  "scSeek5": {
+    "message": "Back / forward 5 s",
+    "description": "Left/right arrow shortcut."
+  },
+  "scSeek10": {
+    "message": "Back / forward 10 s",
+    "description": "J/L shortcut."
+  },
+  "scVolume": {
+    "message": "Volume",
+    "description": "Up/down arrow shortcut."
+  },
+  "scMute": {
+    "message": "Mute on/off",
+    "description": "M shortcut."
+  },
+  "scSpeed": {
+    "message": "Speed −/+ 0.25×",
+    "description": "-/+ shortcut."
+  },
+  "scSpeedReset": {
+    "message": "Normal speed (1×)",
+    "description": "R shortcut."
+  },
+  "scJump": {
+    "message": "Jump to 0–90% · start / end",
+    "description": "0–9, Home, End shortcuts."
+  },
+  "scFrame": {
+    "message": "Previous / next frame (while paused)",
+    "description": "Comma/period shortcuts."
+  },
+  "scFullscreen": {
+    "message": "Full screen",
+    "description": "F shortcut."
+  },
+  "scPip": {
+    "message": "Picture-in-Picture",
+    "description": "P shortcut."
+  },
+  "scEsc": {
+    "message": "Exit full screen / theater mode",
+    "description": "Esc shortcut."
+  },
+  "scToggle": {
+    "message": "Toggle on the main video",
+    "description": "Global Alt+Shift+T shortcut."
+  },
+  "scEditShortcut": {
+    "message": "change",
+    "description": "Link to the chrome://extensions/shortcuts page."
+  }
+}

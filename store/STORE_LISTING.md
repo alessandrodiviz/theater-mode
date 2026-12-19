@@ -10,11 +10,19 @@ Carica `dist/theater-mode-<versione>.zip`, creato con:
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
+## Lingue
+
+L'estensione è localizzata in inglese e italiano (`_locales/en`, `_locales/it`); `default_locale` è `en`, quindi
+nella Developer Dashboard la lingua predefinita della scheda è l'inglese. Nome e riepilogo vengono dal manifest nella
+lingua dell'utente; la descrizione va inserita per ogni lingua: testo inglese nella sezione
+[Store listing (English)](#store-listing-english), testo italiano qui sotto (aggiungere la lingua "Italiano" nella
+scheda dello Store).
+
 ## Scheda dello Store
 
-**Nome** (dal manifest): Theater Mode Universale
+**Nome** (dal manifest, `_locales/it`): Theater Mode Universale
 
-**Riepilogo** (dal manifest, max 132 caratteri):
+**Riepilogo** (dal manifest, `_locales/it`, max 132 caratteri):
 Modalità teatro per qualsiasi video: il video riempie una finestra popup ridimensionabile, con controlli e velocità di riproduzione.
 
 **Descrizione:**
@@ -49,12 +57,56 @@ Nessun dato raccolto, nessun server esterno, nessuna pubblicità.
 ```
 
 **Categoria:** Strumenti (Tools)
-**Lingua:** Italiano
+**Lingua:** Inglese (predefinita) e Italiano
 
 **Immagini:**
 - Icona: `icons/icon128.png`
 - Screenshot (1280×800): `store/screenshot-1-pulsante.png`, `store/screenshot-2-velocita.png`, `store/screenshot-3-teatro.png`
 - Riquadro promozionale piccolo (440×280): `store/promo-tile-440x280.png`
+
+## Store listing (English)
+
+**Name** (from the manifest, `_locales/en`): Universal Theater Mode
+
+**Summary** (from the manifest, `_locales/en`, max 132 characters):
+Theater mode for any video: the video fills a resizable popup window, with playback controls and speed.
+
+**Description:**
+
+```
+Watch any video on the web in theater mode, free of distractions.
+
+Hover over a video and press "Theater": the tab moves to a dedicated window without toolbars and the video fills it completely. Resize the window however you like: the video always fits. When you exit, the tab goes back exactly where it was.
+
+WORKS EVERYWHERE
+• On any site with a video element, including iframes and embedded players
+• Compatible with adaptive streaming and protected videos: the original video keeps playing without interruption
+
+FULL CONTROLS
+• Play/pause, skip back and forward 10 seconds, progress bar with buffer
+• Volume and mute (also with the mouse wheel)
+• Playback speed from 0.1× to 16×: −/+ buttons, presets from 0.25× to 4× and fine adjustment
+• Picture-in-Picture and full screen
+• Controls hide automatically during playback
+
+KEYBOARD SHORTCUTS
+Space/K play-pause · ←/→ ±5 s · J/L ±10 s · ↑/↓ volume · M mute · +/− speed · R normal speed · 0–9 jump to percentage · F full screen · P Picture-in-Picture · Esc exit
+Alt+Shift+T turns on theater mode for the main video on the page.
+
+OPTIONS
+• Dedicated popup window or theater mode in the current tab
+• Show or hide the button over videos
+• Remember the last playback speed
+
+PRIVACY
+No data collected, no external servers, no ads.
+```
+
+**Single purpose description** (English):
+
+```
+Show any video on a web page in theater mode: the video fills a dedicated resizable window, with playback and speed controls.
+```
 
 ## Privacy
 

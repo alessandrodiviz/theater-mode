@@ -62,3 +62,7 @@ un nuovo `<video src>` in un'altra finestra non potrebbe riprodurre.
 - Sottotitoli disegnati dal sito come elementi HTML sopra il video (non come tracce `<track>`) restano nascosti.
 - Ricaricare la pagina durante la modalità teatro la chiude e riporta la scheda nella finestra di origine.
 - Richiede Chrome/Edge 114 o successivi. Non funziona su pagine interne del browser (`chrome://`, Web Store).
+
+## Licenza
+
+Rilasciato con licenza [MIT](LICENSE).

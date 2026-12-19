@@ -59,10 +59,17 @@ Nessun dato raccolto, nessun server esterno, nessuna pubblicità.
 **Categoria:** Strumenti (Tools)
 **Lingua:** Inglese (predefinita) e Italiano
 
-**Immagini:**
-- Icona: `icons/icon128.png`
-- Screenshot (1280×800): `store/screenshot-1-pulsante.png`, `store/screenshot-2-velocita.png`, `store/screenshot-3-teatro.png`
-- Riquadro promozionale piccolo (440×280): `store/promo-tile-440x280.png`
+**Immagini** (una serie per lingua: nella dashboard, con la lingua selezionata in alto, carica quella corrispondente):
+- Icona (uguale per tutte le lingue): `icons/icon128.png`
+- Screenshot (1280×800): `store/<lingua>/screenshot-1-button.png`, `screenshot-2-speed.png`, `screenshot-3-theater.png`
+- Riquadro promozionale piccolo (440×280): `store/<lingua>/promo-tile-440x280.png`
+
+con `<lingua>` = `en` per la scheda inglese e `it` per quella italiana. Per rigenerarle dopo modifiche
+all'interfaccia o alle traduzioni:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\screenshots.ps1
+```
 
 ## Store listing (English)
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Riquadro promozionale piccolo 440×280 (generato da scripts/screenshots.ps1). Parametro: ?lang=en|it -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 440px; height: 280px; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 120% at 0% 0%, #1c3b5a 0%, #12141a 60%);
+    font-family: "Segoe UI", system-ui, sans-serif; color: #fff;
+    display: flex; align-items: center; gap: 24px; padding: 0 34px; box-sizing: border-box;
+  }
+  img { width: 112px; height: 112px; filter: drop-shadow(0 8px 20px rgba(0,0,0,.5)); }
+  h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.1; font-weight: 800; }
+  h1 span { color: #3ea6ff; }
+  p { margin: 0; font-size: 15px; line-height: 1.4; color: #c4cbd6; }
+</style>
+</head>
+<body>
+  <img src="../../icons/icon128.png" alt="">
+  <div><h1>Theater <span>Mode</span></h1><p id="tagline"></p></div>
+  <script>
+    const TAGLINE = {
+      en: 'Any video, full-window, with controls and playback speed.',
+      it: 'Qualsiasi video a tutta finestra, con controlli e velocità.',
+    };
+    const lang = new URLSearchParams(location.search).get('lang') === 'it' ? 'it' : 'en';
+    document.documentElement.lang = lang;
+    document.getElementById('tagline').textContent = TAGLINE[lang];
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<!--
+  Pagina di esempio per gli screenshot dello store (generata da scripts/screenshots.ps1).
+  Parametri: ?lang=en|it  &mode=button|menu|theater
+  Carica il vero content.js con uno stub di chrome.* che legge _locales/<lang>/messages.json.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f4f5f7; color: #1d2330; }
+  header { height: 60px; display: flex; align-items: center; gap: 28px; padding: 0 40px; background: #fff; border-bottom: 1px solid #e3e6ea; }
+  .logo { font-weight: 800; font-size: 20px; color: #2b6cb0; }
+  nav { display: flex; gap: 22px; color: #5b6472; font-size: 14px; }
+  main { display: grid; grid-template-columns: 820px 1fr; gap: 32px; padding: 28px 40px; }
+  .player { border-radius: 14px; overflow: hidden; transform: translateZ(0); background: #000; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  .player video { width: 100%; display: block; aspect-ratio: 16 / 9; }
+  h1 { font-size: 24px; margin: 18px 0 6px; }
+  .meta { color: #6b7380; font-size: 14px; }
+  p { line-height: 1.55; color: #3d4452; }
+  aside h3 { margin: 0 0 14px; font-size: 15px; color: #5b6472; text-transform: uppercase; letter-spacing: .05em; }
+  .item { display: flex; gap: 12px; margin-bottom: 14px; }
+  .thumb { width: 150px; height: 84px; border-radius: 8px; flex: none; }
+  .item b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .item span { font-size: 12.5px; color: #6b7380; }
+</style>
+<script>
+  const params = new URLSearchParams(location.search);
+  const LANG = params.get('lang') === 'it' ? 'it' : 'en';
+
+  // Testi della pagina di esempio (il resto viene dall'estensione).
+  const PAGE = {
+    en: {
+      title: 'Spring in the garden — VideoBlog',
+      nav: ['Home', 'Explore', 'Subscriptions', 'Library'],
+      h1: 'Spring in the garden',
+      meta: '12,480 views · 3 days ago',
+      p: 'A one-minute time-lapse among the flowers in the garden. Hover over the video and press “Theater” to watch it full-window, with controls and playback speed always at hand.',
+      up: 'Up next',
+      items: [['Balcony vegetable garden', '8:12 · 4,102 views'], ['Sunset on the lake', '3:47 · 9,870 views'], ['Autumn in the hills', '5:30 · 2,311 views'], ['Lavender in bloom', '2:05 · 15,002 views']],
+    },
+    it: {
+      title: 'Il giardino in primavera — VideoBlog',
+      nav: ['Home', 'Esplora', 'Iscrizioni', 'Raccolte'],
+      h1: 'Il giardino in primavera',
+      meta: '12.480 visualizzazioni · 3 giorni fa',
+      p: 'Un minuto di time-lapse tra i fiori del giardino. Passa il mouse sul video e premi “Theater” per guardarlo a tutta finestra, con i controlli e la velocità di riproduzione sempre a portata di mano.',
+      up: 'Prossimi video',
+      items: [['Orto sul balcone', '8:12 · 4.102 visualizzazioni'], ['Tramonto sul lago', '3:47 · 9.870 visualizzazioni'], ['Autunno in collina', '5:30 · 2.311 visualizzazioni'], ['Lavanda in fiore', '2:05 · 15.002 visualizzazioni']],
+    },
+  }[LANG];
+  document.documentElement.lang = LANG;
+  document.title = PAGE.title;
+
+  // chrome.i18n.getMessage con sostituzione dei placeholder, letto dai file dell'estensione.
+  // Richiede Chrome avviato con --allow-file-access-from-files.
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', `../../_locales/${LANG}/messages.json`, false);
+  xhr.send();
+  const MESSAGES = JSON.parse(xhr.responseText);
+  function getMessage(key, subs = []) {
+    const m = MESSAGES[key];
+    if (!m) return '';
+    const ph = m.placeholders || {};
+    return m.message.replace(/\$([A-Za-z0-9_@]+)\$/g, (all, name) => {
+      const p = ph[name.toLowerCase()];
+      if (!p) return all;
+      return p.content.replace(/\$(\d)/g, (_, i) => subs[Number(i) - 1] ?? '');
+    }).replace(/\$\$/g, '$');
+  }
+
+  // Shadow root aperti per poter aprire il menu velocità negli screenshot.
+  const origAttach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (o) { return origAttach.call(this, { ...o, mode: 'open' }); };
+
+  let runtimeListener = null;
+  Object.defineProperty(window, 'chrome', { configurable: true, writable: true, value: {
+    i18n: { getMessage },
+    runtime: {
+      sendMessage: async (m) => (m.type === 'tm-enter' ? { moved: false } : { fullscreen: false }),
+      onMessage: { addListener(fn) { runtimeListener = fn; }, removeListener() {} },
+    },
+    storage: { sync: { get(d, cb) { cb(d); } }, local: { get(d, cb) { cb(d); }, set() {} }, onChanged: { addListener() {}, removeListener() {} } },
+  }});
+  window.__trigger = () => runtimeListener && runtimeListener({ type: 'tm-toggle' });
+</script>
+</head>
+<body>
+  <header><div class="logo">VideoBlog</div><nav id="nav"></nav></header>
+  <main>
+    <section>
+      <div class="player"><video id="v" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" muted playsinline preload="auto"></video></div>
+      <h1 id="h1"></h1>
+      <div class="meta" id="meta"></div>
+      <p id="p"></p>
+    </section>
+    <aside id="aside"></aside>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    for (const n of PAGE.nav) $('nav').append(Object.assign(document.createElement('span'), { textContent: n }));
+    $('h1').textContent = PAGE.h1;
+    $('meta').textContent = PAGE.meta;
+    $('p').textContent = PAGE.p;
+    $('aside').append(Object.assign(document.createElement('h3'), { textContent: PAGE.up }));
+    const gradients = ['#5a8f5a,#c9d98b', '#3b6ea5,#9ec9e8', '#a5523b,#e8c39e', '#6b4fa0,#d1b3e8'];
+    PAGE.items.forEach(([title, info], i) => {
+      const item = document.createElement('div');
+      item.className = 'item';
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      thumb.style.background = `linear-gradient(135deg,${gradients[i]})`;
+      const text = document.createElement('div');
+      text.append(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: info }));
+      item.append(thumb, text);
+      $('aside').append(item);
+    });
+  </script>
+  <script src="../../content.js"></script>
+  <script>
+    const mode = params.get('mode') || 'button';
+    const v = document.getElementById('v');
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      if (mode === 'button') {
+        // Il pulsante si nasconde dopo 3 s senza movimento: continua a "muovere" il mouse.
+        const r = v.getBoundingClientRect();
+        setInterval(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: r.left + r.width * 0.6, clientY: r.top + r.height * 0.4 })), 500);
+        return;
+      }
+      v.muted = false;
+      v.volume = 0.8;
+      window.__trigger();
+      setTimeout(() => {
+        const sr = document.querySelector('[data-theater-mode-ui]').shadowRoot;
+        if (mode === 'menu') {
+          const plus = sr.querySelectorAll('.speed .ib')[1];
+          plus.click();
+          plus.click();
+          sr.querySelector('.rate').click();
+        }
+        sr.querySelector('.wrap').classList.remove('idle');
+      }, 300);
+    };
+    v.addEventListener('seeked', go, { once: true });
+    v.addEventListener('loadeddata', () => { v.currentTime = 2.2; }, { once: true });
+    if (v.readyState >= 2) v.currentTime = 2.2;
+    setTimeout(go, 2500);
+  </script>
+</body>
+</html>

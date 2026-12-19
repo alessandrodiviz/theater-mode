@@ -130,8 +130,10 @@ Mostrare qualsiasi video di una pagina web in modalità teatro: il video riempie
 certificazioni (nessuna vendita a terzi, nessun uso non correlato allo scopo unico, nessun uso per affidabilità
 creditizia).
 
-**URL delle norme sulla privacy:** link al file `PRIVACY.md` del repository GitLab (il repository, o almeno quel file,
-deve essere pubblico).
+**URL delle norme sulla privacy:** https://github.com/alessandrodiviz/theater-mode/blob/main/PRIVACY.md
+(il repository GitHub deve essere pubblico perché il link sia raggiungibile).
+
+**Sito web / URL dell'assistenza:** https://github.com/alessandrodiviz/theater-mode
 
 ## Distribuzione
 

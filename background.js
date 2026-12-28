@@ -205,6 +205,18 @@ const HANDLERS = {
     await setWindowFullscreen(w.id, false);
     return { handled: true };
   },
+  // Il progresso del video va al frame principale, che possiede l'icona della finestra.
+  'tm-progress': async (msg, sender) => {
+    await chrome.tabs.sendMessage(sender.tab.id, { type: 'tm-progress', value: msg.value }, { frameId: 0 });
+    return { ok: true };
+  },
+  // Icona del sito dalla copia locale di Chrome, senza richieste di rete.
+  'tm-favicon': async (msg, sender) => {
+    const page = encodeURIComponent(sender.tab.url || sender.url);
+    const res = await fetch(chrome.runtime.getURL(`/_favicon/?pageUrl=${page}&size=64`));
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return { url: `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}` };
+  },
   'tm-window-state': async (msg, sender) => {
     const w = await chrome.windows.get(sender.tab.windowId);
     return { fullscreen: w.state === 'fullscreen' };

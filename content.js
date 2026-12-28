@@ -30,6 +30,12 @@
   const SPEED_MIN = 0.1;
   const SPEED_MAX = 16;
   const SPEED_PRESETS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4];
+  // Colore dei controlli in base al video sottostante (valori 0-255 di luminosità).
+  const TONE_INTERVAL = 200;
+  const TONE_TO_LIGHT = 150; // controlli scuri solo se anche i punti più scuri superano questo valore...
+  const TONE_TO_DARK = 125; // ...e di nuovo bianchi sotto questo (la distanza evita lampeggi)
+  const TONE_DARK_MAX = 90; // sfondo più chiaro ammesso dietro ai controlli bianchi
+  const SCRIM_MIN = 0.35;
   const HAS_POPOVER = typeof HTMLElement.prototype.showPopover === 'function';
 
   const ICON = {
@@ -107,40 +113,49 @@
     button { font-family: inherit; color: inherit; }
     .catcher { position: absolute; inset: 0; cursor: default; }
     .wrap.idle, .wrap.idle .catcher { cursor: none; }
-    .top, .bottom { position: absolute; left: 0; right: 0; transition: opacity .25s ease; }
-    .top { top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 36px; background: linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,0)); }
-    .bottom { bottom: 0; padding: 40px 14px 8px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.82)); }
+    .top, .bottom { --tone: .25s ease-in-out; --pill: rgba(0,0,0,.45); position: absolute; left: 0; right: 0; isolation: isolate; color: #fff; transition: opacity .25s ease, color var(--tone); }
+    .top.light, .bottom.light { --pill: rgba(0,0,0,.08); color: #111; }
+    .top { top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px 36px; --fade: linear-gradient(to top, transparent, #000 36px); }
+    .bottom { bottom: 0; padding: 40px 14px 8px; --fade: linear-gradient(to bottom, transparent, #000 40px); }
+    .top::before, .bottom::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--scrim, .65); transition: opacity var(--tone);
+      background: #000; -webkit-mask-image: var(--fade); mask-image: var(--fade);
+    }
+    .top.light::before, .bottom.light::before { opacity: 0; }
+    .snap { --tone: 0s; }
+    @media (prefers-reduced-motion: reduce) { .top, .bottom { --tone: 0s; } }
     .wrap.idle .top, .wrap.idle .bottom { opacity: 0; pointer-events: none; }
-    .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+    .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,.6); transition: text-shadow var(--tone); }
+    .light .title { text-shadow: 0 1px 2px rgba(0,0,0,0); }
     .exit-text {
       display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px 0 9px; flex: none;
-      border: 1px solid rgba(255,255,255,.25); border-radius: 16px; background: rgba(0,0,0,.45); cursor: pointer;
+      border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 16px; background: var(--pill); transition: background-color var(--tone); cursor: pointer;
       font-size: 13px; font-weight: 600;
     }
-    .exit-text:hover { background: rgba(255,255,255,.2); }
+    .exit-text:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
     .exit-text svg { width: 18px; height: 18px; fill: currentColor; }
     .seekrow { display: flex; align-items: center; height: 18px; }
-    input[type=range] { -webkit-appearance: none; appearance: none; margin: 0; padding: 0; height: 18px; background: transparent; cursor: pointer; outline: none; --p: 0%; --b: 0%; }
+    input[type=range] { -webkit-appearance: none; appearance: none; margin: 0; padding: 0; height: 18px; background: transparent; color: inherit; cursor: pointer; outline: none; --p: 0%; --b: 0%; }
     input[type=range]::-webkit-slider-runnable-track {
       height: 4px; border-radius: 2px;
-      background: linear-gradient(to right, var(--accent) 0 var(--p), rgba(255,255,255,.5) var(--p) var(--b), rgba(255,255,255,.22) var(--b) 100%);
+      background: linear-gradient(to right, var(--accent) 0 var(--p), color-mix(in srgb, currentColor 50%, transparent) var(--p) var(--b), color-mix(in srgb, currentColor 22%, transparent) var(--b) 100%);
     }
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border: 0; border-radius: 50%; background: var(--accent); transition: transform .1s; }
     input[type=range]:hover::-webkit-slider-thumb, input[type=range]:focus-visible::-webkit-slider-thumb { transform: scale(1.3); }
-    input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
+    input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, currentColor 22%, transparent); }
     input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
     input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--accent); }
     input[type=range]:disabled { cursor: default; opacity: .35; }
     .seek { flex: 1; }
     .row { display: flex; align-items: center; gap: 2px; margin-top: 4px; min-height: 40px; }
     .ib { width: 38px; height: 38px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
-    .ib:hover, .ib:focus-visible { background: rgba(255,255,255,.16); outline: none; }
+    .ib:hover, .ib:focus-visible { background: color-mix(in srgb, currentColor 16%, transparent); outline: none; }
     .ib svg { width: 24px; height: 24px; fill: currentColor; pointer-events: none; }
     .vol { width: 84px; margin: 0 6px 0 2px; }
     .time { margin: 0 10px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .92; }
     .time.live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #ff4e45; vertical-align: 1px; }
     .spacer { flex: 1; }
-    .speed { position: relative; display: flex; align-items: center; margin: 0 6px; padding: 0 2px; border-radius: 10px; background: rgba(255,255,255,.1); }
+    .speed { position: relative; display: flex; align-items: center; margin: 0 6px; padding: 0 2px; border-radius: 10px; background: color-mix(in srgb, currentColor 10%, transparent); }
     .speed .ib { width: 30px; height: 32px; }
     .speed .ib svg { width: 18px; height: 18px; }
     .rate {
@@ -149,8 +164,8 @@
       font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
     .rate svg { width: 16px; height: 16px; fill: currentColor; opacity: .85; }
-    .rate:hover, .rate.open { background: rgba(255,255,255,.16); }
-    .menu { position: absolute; right: 0; bottom: calc(100% + 10px); width: 276px; padding: 12px; border-radius: 12px; background: rgba(24,24,24,.96); box-shadow: 0 8px 30px rgba(0,0,0,.5); display: none; }
+    .rate:hover, .rate.open { background: color-mix(in srgb, currentColor 16%, transparent); }
+    .menu { color: #fff; position: absolute; right: 0; bottom: calc(100% + 10px); width: 276px; padding: 12px; border-radius: 12px; background: rgba(24,24,24,.96); box-shadow: 0 8px 30px rgba(0,0,0,.5); display: none; }
     .menu.open { display: block; }
     .menu-title { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .65; }
     .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -546,6 +561,10 @@
       screen: { availWidth: screen.availWidth, availHeight: screen.availHeight, availLeft: screen.availLeft || 0, availTop: screen.availTop || 0 },
     });
     // Alcuni player si mettono in pausa quando la scheda cambia finestra: riprendi la riproduzione.
+    if (res && res.moved && session === s) {
+      s.inPopup = true;
+      reportProgress(s, timeRange(s.video));
+    }
     if (res && res.moved && wasPlaying) {
       setTimeout(() => {
         if (session === s && s.video.paused) s.video.play().catch(() => {});
@@ -559,10 +578,12 @@
     if (!s) return;
     session = null;
     clearInterval(s.poll);
+    clearInterval(s.toneTimer);
     clearTimeout(s.hideTimer);
     clearTimeout(s.clickTimer);
     clearTimeout(s.osdTimer);
     s.ac.abort();
+    if (s.iconStep !== null) sendProgress(null);
     detachVideo(s);
     lower(s.host);
     s.host.remove();
@@ -576,7 +597,8 @@
       video: null, filler: null, styleObserver: null, vac: null,
       host: null, ui: null, ac: new AbortController(),
       desiredRate: video.playbackRate, enforceStart: 0, enforceCount: 0,
-      hideTimer: 0, clickTimer: 0, osdTimer: 0, poll: 0,
+      hideTimer: 0, clickTimer: 0, osdTimer: 0, poll: 0, toneTimer: 0, sampler: null, unreadable: false,
+      inPopup: false, iconStep: null,
       menuOpen: false, overBar: false, dragging: false, fullscreen: false, replacing: false,
     };
     lockScroll();
@@ -585,10 +607,12 @@
     showLayer(s.host);
     bindKeys(s);
     syncAll(s);
+    updateTone(s, true);
     poke(s);
     try { window.focus(); } catch (_) {}
     s.ui.wrap.focus({ preventScroll: true });
 
+    s.toneTimer = setInterval(() => updateTone(s), TONE_INTERVAL);
     s.poll = setInterval(() => {
       if (!s.video.isConnected) return replaceLostVideo(s);
       // Ripristina il top layer se la pagina lo ha tolto; i controlli devono restare sopra al video.
@@ -603,6 +627,7 @@
     s.video = video;
     s.desiredRate = video.playbackRate;
     s.filler = fillWindow(video, VIDEO_STYLE);
+    resetSampler(s);
     // Se il player riscrive l'attributo style, riapplica i nostri stili.
     s.styleObserver = new MutationObserver(() => {
       if (!fillIntact(video)) forceStyles(video, VIDEO_STYLE);
@@ -618,7 +643,7 @@
     on('seeking', () => syncTime(s));
     on('progress', () => syncTime(s));
     on('durationchange', () => syncTime(s));
-    on('loadedmetadata', () => syncAll(s));
+    on('loadedmetadata', () => { resetSampler(s); syncAll(s); });
     on('emptied', () => syncAll(s));
     on('volumechange', () => syncVolume(s));
     on('ratechange', () => onRateChange(s));
@@ -888,11 +913,166 @@
   // Mostra i controlli e programma il loro nascondimento.
   function poke(s) {
     if (!s.ui) return;
-    s.ui.wrap.classList.remove('idle');
+    if (s.ui.wrap.classList.contains('idle')) {
+      s.ui.wrap.classList.remove('idle');
+      updateTone(s, true); // colore giusto già alla ricomparsa
+    }
     clearTimeout(s.hideTimer);
     s.hideTimer = setTimeout(() => {
       if (session === s && !s.video.paused && !s.menuOpen && !s.overBar && !s.dragging) s.ui.wrap.classList.add('idle');
     }, HIDE_DELAY);
+  }
+
+  // ---- Progresso sull'icona della finestra popup ---------------------------------
+
+  // Windows usa la favicon della pagina come icona della finestra popup nella barra delle
+  // applicazioni: ci disegniamo attorno un anello di avanzamento, aggiornato a ogni 1%.
+  // Se la CSP della pagina vieta le immagini data:, Chrome tiene semplicemente l'icona originale.
+  function reportProgress(s, range) {
+    if (!s.inPopup) return;
+    const step = range && !range.live
+      ? Math.round(clamp((s.video.currentTime - range.start) / (range.end - range.start || 1), 0, 1) * 100)
+      : null; // dirette: nessun progresso
+    if (step === s.iconStep) return;
+    s.iconStep = step;
+    sendProgress(step === null ? null : step / 100);
+  }
+
+  function sendProgress(value) {
+    if (IS_TOP) showIconProgress(value);
+    else send({ type: 'tm-progress', value });
+  }
+
+  const tabIcon = { value: null, link: null, parked: new Map(), image: null };
+
+  async function showIconProgress(value) {
+    tabIcon.value = value;
+    if (value === null) return restoreIcon();
+    if (!tabIcon.image) tabIcon.image = loadSiteIcon();
+    const image = await tabIcon.image;
+    if (tabIcon.value !== value) return; // superato da un aggiornamento più recente
+    const href = drawIcon(image, value);
+    const head = document.head || document.documentElement;
+    // Le icone della pagina vengono messe da parte, altrimenti Chrome potrebbe preferirle.
+    for (const l of document.querySelectorAll('link[rel~="icon" i]')) {
+      if (l === tabIcon.link) continue;
+      tabIcon.parked.set(l, l.getAttribute('rel'));
+      l.setAttribute('rel', 'tm-parked');
+    }
+    if (tabIcon.link) tabIcon.link.remove();
+    tabIcon.link = el('link', { rel: 'icon', type: 'image/png', href });
+    head.append(tabIcon.link);
+  }
+
+  function restoreIcon() {
+    const { link, parked, image } = tabIcon;
+    if (!link) return;
+    tabIcon.link = null;
+    // Prima via la nostra: Chrome rilegge le icone quando ne ricompare una, non quando ne sparisce una.
+    if (parked.size) link.remove();
+    else image.then((img) => { if (!tabIcon.link && img) link.href = img.src; }); // pagina senza <link>: rimetti l'icona predefinita
+    for (const [l, rel] of parked) l.setAttribute('rel', rel);
+    parked.clear();
+  }
+
+  async function loadSiteIcon() {
+    const res = await send({ type: 'tm-favicon' });
+    if (!res || !res.url) return null;
+    const img = new Image();
+    img.src = res.url;
+    try { await img.decode(); } catch (_) { return null; }
+    return img;
+  }
+
+  function drawIcon(image, value) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    if (image) g.drawImage(image, 12, 12, 40, 40);
+    g.lineWidth = 9;
+    g.strokeStyle = 'rgba(140,140,140,.55)';
+    g.beginPath();
+    g.arc(32, 32, 27, 0, Math.PI * 2);
+    g.stroke();
+    if (value > 0) {
+      g.strokeStyle = '#3ea6ff';
+      g.beginPath();
+      g.arc(32, 32, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * value);
+      g.stroke();
+    }
+    return c.toDataURL('image/png');
+  }
+
+  // ---- Colore dei controlli in base al video ------------------------------------
+
+  function resetSampler(s) {
+    s.sampler = null;
+    s.unreadable = false;
+  }
+
+  // Luminosità del video sotto un'area dello schermo, o null se i pixel non sono leggibili
+  // (video di un altro dominio senza CORS, DRM, video mostrato in Picture-in-Picture).
+  function sampleLuma(s, area) {
+    const v = s.video;
+    if (s.unreadable || v.mediaKeys || document.pictureInPictureElement === v) return null;
+    if (!v.videoWidth) return null;
+    if (!s.sampler) s.sampler = new OffscreenCanvas(64, 8).getContext('2d', { willReadFrequently: true });
+    const ctx = s.sampler;
+    const { width: cw, height: ch } = ctx.canvas;
+    ctx.fillStyle = '#000'; // bande nere attorno al video
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Rettangolo occupato dall'immagine (object-fit: contain) e parte coperta dall'area.
+    const r = v.getBoundingClientRect();
+    const scale = Math.min(r.width / v.videoWidth, r.height / v.videoHeight);
+    const x0 = r.left + (r.width - v.videoWidth * scale) / 2;
+    const y0 = r.top + (r.height - v.videoHeight * scale) / 2;
+    const left = Math.max(area.left, x0);
+    const top = Math.max(area.top, y0);
+    const w = Math.min(area.right, x0 + v.videoWidth * scale) - left;
+    const h = Math.min(area.bottom, y0 + v.videoHeight * scale) - top;
+    const kx = cw / (area.right - area.left);
+    const ky = ch / (area.bottom - area.top);
+    let data;
+    try {
+      if (w > 0 && h > 0) {
+        ctx.drawImage(v, (left - x0) / scale, (top - y0) / scale, w / scale, h / scale,
+          (left - area.left) * kx, (top - area.top) * ky, w * kx, h * ky);
+      }
+      data = ctx.getImageData(0, 0, cw, ch).data;
+    } catch (_) {
+      s.unreadable = true;
+      return null;
+    }
+    const luma = [];
+    for (let i = 0; i < data.length; i += 4) luma.push(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]);
+    luma.sort((a, b) => a - b);
+    return {
+      low: luma[Math.floor(luma.length * 0.01)],
+      high: luma[Math.floor(luma.length * 0.97)],
+    };
+  }
+
+  // Controlli scuri, senza nulla dietro, solo se tutta la zona è chiara. Altrimenti bianchi su una
+  // sfumatura scura calcolata sul punto più chiaro (al massimo, se i pixel non si leggono).
+  // Il cambio è graduale, tranne quando i controlli stanno comparendo (force).
+  function updateTone(s, force = false) {
+    if (s.video.videoWidth && s.video.readyState < 2) return; // salto o buffering: mantieni il colore attuale
+    if (!s.ui || document.hidden || (!force && s.ui.wrap.classList.contains('idle'))) return;
+    const bottom = s.ui.bottom.getBoundingClientRect();
+    const top = s.ui.exitTop.getBoundingClientRect();
+    const areas = [
+      [s.ui.top, { left: 0, right: innerWidth, top: top.top, bottom: top.bottom }],
+      [s.ui.bottom, { left: 0, right: innerWidth, top: bottom.top + 40, bottom: bottom.bottom }],
+    ];
+    for (const [bar, area] of areas) {
+      const luma = sampleLuma(s, area) || { low: 0, high: 255 };
+      const wasLight = bar.classList.contains('light');
+      bar.classList.toggle('snap', force);
+      bar.classList.toggle('light', luma.low > (wasLight ? TONE_TO_DARK : TONE_TO_LIGHT));
+      const scrim = 1 - TONE_DARK_MAX / (luma.high || 1);
+      bar.style.setProperty('--scrim', clamp(scrim, SCRIM_MIN, 1).toFixed(2));
+    }
   }
 
   function osd(s, text) {
@@ -912,6 +1092,7 @@
     const v = s.video;
     const ui = s.ui;
     const range = timeRange(v);
+    reportProgress(s, range);
     ui.seek.disabled = !range;
     ui.time.classList.toggle('live', !!(range && range.live));
     if (!range) {
@@ -1088,6 +1269,7 @@
   // -------------------------------------------------------------------------
 
   function onRuntimeMessage(msg) {
+    if (msg && msg.type === 'tm-progress' && IS_TOP) return void showIconProgress(msg.value);
     if (!msg || msg.type !== 'tm-toggle') return;
     if (session) {
       exit();

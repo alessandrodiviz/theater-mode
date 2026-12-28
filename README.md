@@ -26,6 +26,10 @@ Le schede già aperte ricevono lo script automaticamente all'installazione: non 
 Play/pausa, ±10 s, barra di avanzamento con buffer, volume/muto, tempo (o indicatore LIVE),
 velocità (− / + a passi di 0,25×, preset da 0,25× a 4× e regolazione fine a 0,05×), Picture-in-Picture,
 schermo intero della finestra, uscita. I controlli si nascondono dopo 2,5 s di inattività durante la riproduzione.
+Il loro colore segue il video sottostante: bianchi sulle scene scure o miste, scuri su quelle chiare. Se il browser non
+permette di leggere i pixel (DRM, file video di un altro dominio) restano bianchi su una sfumatura più scura.
+Mentre la finestra popup è aperta, la sua icona nella barra di Windows mostra un anello con l'avanzamento del video,
+visibile anche a finestra ridotta (non per le dirette né sui siti che vietano icone personalizzate).
 Le scorciatoie da tastiera sono elencate nella pagina delle opzioni.
 
 ### Opzioni

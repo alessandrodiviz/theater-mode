@@ -129,7 +129,7 @@ Mostrare qualsiasi video di una pagina web in modalità teatro: il video riempie
 | Autorizzazione | Giustificazione |
 | --- | --- |
 | `storage` | Salva le preferenze dell'utente (finestra popup, pulsante sui video, ricorda velocità) e l'ultima velocità di riproduzione scelta. |
-| `scripting` | Quando l'utente clicca l'icona o usa la scorciatoia, interroga i frame della scheda attiva per trovare il video più grande su cui attivare la modalità teatro, e all'installazione inserisce lo script nelle schede già aperte. |
+| `scripting` | Quando l'utente clicca l'icona o usa la scorciatoia, interroga i frame della scheda attiva per trovare il video più grande su cui attivare la modalità teatro, e all'installazione inserisce lo script nelle schede già aperte. Su YouTube legge dal player della pagina l'indirizzo delle anteprime del video, per mostrare la miniatura sulla barra di avanzamento. |
 | `favicon` | Legge dalla copia locale di Chrome l'icona del sito che contiene il video, per disegnarvi attorno l'avanzamento della riproduzione sull'icona della finestra popup. L'icona non viene conservata né trasmessa. |
 | Autorizzazione host (`<all_urls>`) | L'estensione deve funzionare su qualsiasi sito che contiene un video: lo script di contenuto individua gli elementi video, mostra il pulsante "Theater" e visualizza il video a tutta finestra con i controlli. Il contenuto delle pagine non viene letto per altri scopi né trasmesso. |
 

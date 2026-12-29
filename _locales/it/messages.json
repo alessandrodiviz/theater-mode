@@ -66,6 +66,10 @@
     "message": "Riattiva audio (M)",
     "description": "Tooltip del pulsante audio quando l'audio è disattivato."
   },
+  "uiTimeToggleTitle": {
+    "message": "Mostra durata totale o tempo rimanente",
+    "description": "Suggerimento sul tempo: il clic alterna durata totale e tempo rimanente."
+  },
   "uiVolumeLabel": {
     "message": "Volume",
     "description": "Etichetta accessibile del cursore del volume."

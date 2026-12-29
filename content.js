@@ -19,6 +19,7 @@
   document.dispatchEvent(new CustomEvent(DESTROY_EVENT));
 
   const IS_TOP = window === window.top;
+  const IS_YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
   const MSG = '__theaterMode__';
   const Z_TOP = '2147483647';
   const Z_FILL = '2147483646';
@@ -26,6 +27,9 @@
   const MIN_H = 110;
   const HIDE_DELAY = 2500;
   const SEEK_STEP = 10;
+  const SEEK_MAX = 100000; // passi della barra di avanzamento
+  const THUMB_W = 192; // dimensioni massime della miniatura
+  const THUMB_H = 120;
   const SPEED_STEP = 0.25;
   const SPEED_MIN = 0.1;
   const SPEED_MAX = 16;
@@ -38,22 +42,24 @@
   const SCRIM_MIN = 0.35;
   const HAS_POPOVER = typeof HTMLElement.prototype.showPopover === 'function';
 
+  // Material Symbols Rounded (Material Design 3) di Google, licenza Apache 2.0:
+  // https://github.com/google/material-design-icons
   const ICON = {
-    theater: 'M19 6H5c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H5V8h14v8z',
-    play: 'M8 5v14l11-7z',
-    pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
-    replay: 'M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z',
-    forward: 'M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z',
-    volume: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
-    volumeLow: 'M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z',
-    mute: 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z',
-    minus: 'M19 13H5v-2h14v2z',
-    plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
-    speed: 'M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z',
-    pip: 'M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z',
-    fullscreen: 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z',
-    fullscreenExit: 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z',
-    close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    theater: 'M240-200v40q0 17-11.5 28.5T200-120q-17 0-28.5-11.5T160-160v-640q0-17 11.5-28.5T200-840q17 0 28.5 11.5T240-800v40h80v-40q0-17 11.5-28.5T360-840h240q17 0 28.5 11.5T640-800v40h80v-40q0-17 11.5-28.5T760-840q17 0 28.5 11.5T800-800v640q0 17-11.5 28.5T760-120q-17 0-28.5-11.5T720-160v-40h-80v40q0 17-11.5 28.5T600-120H360q-17 0-28.5-11.5T320-160v-40h-80Zm0-80h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm400 320h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80ZM400-200h160v-560H400v560Zm0-560h160-160Z',
+    play: 'M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z',
+    pause: 'M640-200q-33 0-56.5-23.5T560-280v-400q0-33 23.5-56.5T640-760q33 0 56.5 23.5T720-680v400q0 33-23.5 56.5T640-200Zm-320 0q-33 0-56.5-23.5T240-280v-400q0-33 23.5-56.5T320-760q33 0 56.5 23.5T400-680v400q0 33-23.5 56.5T320-200Z',
+    replay: 'M360-500h-30q-13 0-21.5-8.5T300-530q0-13 8.5-21.5T330-560h60q13 0 21.5 8.5T420-530v180q0 13-8.5 21.5T390-320q-13 0-21.5-8.5T360-350v-150Zm140 180q-17 0-28.5-11.5T460-360v-160q0-17 11.5-28.5T500-560h80q17 0 28.5 11.5T620-520v160q0 17-11.5 28.5T580-320h-80Zm20-60h40v-120h-40v120ZM480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-17 11.5-28.5T160-480q17 0 28.5 11.5T200-440q0 117 81.5 198.5T480-160q117 0 198.5-81.5T760-440q0-117-81.5-198.5T480-720h-6l34 34q12 12 11.5 28T508-630q-12 12-28.5 12.5T451-629L348-732q-12-12-12-28t12-28l103-103q12-12 28.5-11.5T508-890q11 12 11.5 28T508-834l-34 34h6q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80Z',
+    forward: 'M480-80q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-440q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-800h6l-34-34q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T509-891l103 103q12 12 12 28t-12 28L509-629q-12 12-28.5 11.5T452-630q-11-12-11.5-28t11.5-28l34-34h-6q-117 0-198.5 81.5T200-440q0 117 81.5 198.5T480-160q117 0 198.5-81.5T760-440q0-17 11.5-28.5T800-480q17 0 28.5 11.5T840-440q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-80ZM360-500h-30q-13 0-21.5-8.5T300-530q0-13 8.5-21.5T330-560h60q13 0 21.5 8.5T420-530v180q0 13-8.5 21.5T390-320q-13 0-21.5-8.5T360-350v-150Zm140 180q-17 0-28.5-11.5T460-360v-160q0-17 11.5-28.5T500-560h80q17 0 28.5 11.5T620-520v160q0 17-11.5 28.5T580-320h-80Zm20-60h40v-120h-40v120Z',
+    volume: 'M760-481q0-83-44-151.5T598-735q-15-7-22-21.5t-2-29.5q6-16 21.5-23t31.5 0q97 43 155 131.5T840-481q0 108-58 196.5T627-153q-16 7-31.5 0T574-176q-5-15 2-29.5t22-21.5q74-34 118-102.5T760-481ZM280-360H160q-17 0-28.5-11.5T120-400v-160q0-17 11.5-28.5T160-600h120l132-132q19-19 43.5-8.5T480-703v446q0 27-24.5 37.5T412-228L280-360Zm380-120q0 42-19 79.5T591-339q-10 6-20.5.5T560-356v-250q0-12 10.5-17.5t20.5.5q31 25 50 63t19 80Z',
+    volumeLow: 'M360-360H240q-17 0-28.5-11.5T200-400v-160q0-17 11.5-28.5T240-600h120l132-132q19-19 43.5-8.5T560-703v446q0 27-24.5 37.5T492-228L360-360Zm380-120q0 42-19 79.5T671-339q-10 6-20.5.5T640-356v-250q0-12 10.5-17.5t20.5.5q31 25 50 63t19 80Z',
+    mute: 'M671-177q-11 7-22 13t-23 11q-15 7-30.5 0T574-176q-6-15 1.5-29.5T598-227q7-3 13-6.5t12-7.5L480-368v111q0 27-24.5 37.5T412-228L280-360H160q-17 0-28.5-11.5T120-400v-160q0-17 11.5-28.5T160-600h88L84-764q-11-11-11-28t11-28q11-11 28-11t28 11l680 680q11 11 11 28t-11 28q-11 11-28 11t-28-11l-93-93Zm89-304q0-83-44-151.5T598-735q-15-7-22-21.5t-2-29.5q6-16 21.5-23t31.5 0q97 43 155 131t58 197q0 33-6 65.5T817-353q-8 22-24.5 27.5t-30.5.5q-14-5-22.5-18t-.5-30q11-26 16-52.5t5-55.5ZM591-623q33 21 51 63t18 80v10q0 5-1 10-2 13-14 17t-22-6l-51-51q-6-6-9-13.5t-3-15.5v-77q0-12 10.5-17.5t20.5.5Zm-201-59q-6-6-6-14t6-14l22-22q19-19 43.5-8.5T480-703v63q0 14-12 19t-22-5l-56-56Z',
+    minus: 'M240-440q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h480q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H240Z',
+    plus: 'M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z',
+    speed: 'M418-340q24 24 62 23.5t56-27.5l169-253q9-14-2.5-25.5T677-625L424-456q-27 18-28.5 55t22.5 61Zm62-460q36 0 71 6t68 19q16 6 34 22.5t10 31.5q-8 15-36 20t-45-1q-25-9-50.5-13.5T480-720q-133 0-226.5 93.5T160-400q0 42 11.5 83t32.5 77h552q23-38 33.5-79t10.5-85q0-26-4.5-51T782-504q-6-17-2-33t18-27q13-10 28.5-6t21.5 18q15 35 23 71.5t9 74.5q1 57-13 109t-41 99q-11 18-30 28t-40 10H204q-21 0-40-10t-30-28q-26-45-40-95.5T80-400q0-83 31.5-155.5t86-127Q252-737 325-768.5T480-800Zm7 313Z',
+    pip: 'M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Zm320-40h240q17 0 28.5-11.5T760-320v-160q0-17-11.5-28.5T720-520H480q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm40-80v-80h160v80H520Z',
+    fullscreen: 'M200-200h80q17 0 28.5 11.5T320-160q0 17-11.5 28.5T280-120H160q-17 0-28.5-11.5T120-160v-120q0-17 11.5-28.5T160-320q17 0 28.5 11.5T200-280v80Zm560 0v-80q0-17 11.5-28.5T800-320q17 0 28.5 11.5T840-280v120q0 17-11.5 28.5T800-120H680q-17 0-28.5-11.5T640-160q0-17 11.5-28.5T680-200h80ZM200-760v80q0 17-11.5 28.5T160-640q-17 0-28.5-11.5T120-680v-120q0-17 11.5-28.5T160-840h120q17 0 28.5 11.5T320-800q0 17-11.5 28.5T280-760h-80Zm560 0h-80q-17 0-28.5-11.5T640-800q0-17 11.5-28.5T680-840h120q17 0 28.5 11.5T840-800v120q0 17-11.5 28.5T800-640q-17 0-28.5-11.5T760-680v-80Z',
+    fullscreenExit: 'M240-240h-80q-17 0-28.5-11.5T120-280q0-17 11.5-28.5T160-320h120q17 0 28.5 11.5T320-280v120q0 17-11.5 28.5T280-120q-17 0-28.5-11.5T240-160v-80Zm480 0v80q0 17-11.5 28.5T680-120q-17 0-28.5-11.5T640-160v-120q0-17 11.5-28.5T680-320h120q17 0 28.5 11.5T840-280q0 17-11.5 28.5T800-240h-80ZM240-720v-80q0-17 11.5-28.5T280-840q17 0 28.5 11.5T320-800v120q0 17-11.5 28.5T280-640H160q-17 0-28.5-11.5T120-680q0-17 11.5-28.5T160-720h80Zm480 0h80q17 0 28.5 11.5T840-680q0 17-11.5 28.5T800-640H680q-17 0-28.5-11.5T640-680v-120q0-17 11.5-28.5T680-840q17 0 28.5 11.5T720-800v80Z',
+    close: 'M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z',
   };
 
   // Stili per l'elemento (video o iframe) che deve riempire tutta la finestra.
@@ -134,7 +140,15 @@
     }
     .exit-text:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
     .exit-text svg { width: 18px; height: 18px; fill: currentColor; }
-    .seekrow { display: flex; align-items: center; height: 18px; }
+    .preview {
+      position: absolute; bottom: calc(100% + 6px); left: 0; padding: 4px; border-radius: 10px; background: rgba(24,24,24,.96); color: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,.4); pointer-events: none; opacity: 0; transition: opacity .12s ease;
+    }
+    .preview.show { opacity: 1; }
+    .thumb { position: relative; overflow: hidden; border-radius: 7px; background: #000 no-repeat; }
+    .thumb > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .preview-time { padding: 2px 6px 1px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .seekrow { position: relative; display: flex; align-items: center; height: 18px; }
     input[type=range] { -webkit-appearance: none; appearance: none; margin: 0; padding: 0; height: 18px; background: transparent; color: inherit; cursor: pointer; outline: none; --p: 0%; --b: 0%; }
     input[type=range]::-webkit-slider-runnable-track {
       height: 4px; border-radius: 2px;
@@ -152,7 +166,9 @@
     .ib:hover, .ib:focus-visible { background: color-mix(in srgb, currentColor 16%, transparent); outline: none; }
     .ib svg { width: 24px; height: 24px; fill: currentColor; pointer-events: none; }
     .vol { width: 84px; margin: 0 6px 0 2px; }
-    .time { margin: 0 10px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .92; }
+    .time { margin: 0 4px; padding: 6px; border: 0; border-radius: 8px; background: transparent; font-size: 13px; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: .92; }
+    .time:hover, .time:focus-visible { background: color-mix(in srgb, currentColor 16%, transparent); outline: none; }
+    .time.live { background: transparent; cursor: default; }
     .time.live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #ff4e45; vertical-align: 1px; }
     .spacer { flex: 1; }
     .speed { position: relative; display: flex; align-items: center; margin: 0 6px; padding: 0 2px; border-radius: 10px; background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -182,7 +198,7 @@
     }
     .osd.show { opacity: 1; transition: none; }
     .hidden { display: none !important; }
-    @media (max-width: 600px) { .opt { display: none !important; } .time { margin: 0 4px; } }
+    @media (max-width: 600px) { .opt { display: none !important; } .time { margin: 0; } }
   `;
 
   // -------------------------------------------------------------------------
@@ -194,19 +210,24 @@
 
   const settings = { usePopupWindow: true, showButton: true, rememberSpeed: false };
   let savedSpeed = 1;
+  let showRemaining = false; // tempo rimanente al posto della durata totale
 
   function onStorageChanged(changes, area) {
     if (area === 'sync') {
       for (const k of Object.keys(changes)) if (k in settings) settings[k] = changes[k].newValue;
       if (!settings.showButton) hideButton();
-    } else if (area === 'local' && changes.lastSpeed) {
-      savedSpeed = changes.lastSpeed.newValue || 1;
+    } else if (area === 'local') {
+      if (changes.lastSpeed) savedSpeed = changes.lastSpeed.newValue || 1;
+      if (changes.showRemaining) showRemaining = !!changes.showRemaining.newValue;
     }
   }
 
   try {
     chrome.storage.sync.get({ ...settings }, (s) => Object.assign(settings, s));
-    chrome.storage.local.get({ lastSpeed: 1 }, (s) => { savedSpeed = s.lastSpeed || 1; });
+    chrome.storage.local.get({ lastSpeed: 1, showRemaining: false }, (s) => {
+      savedSpeed = s.lastSpeed || 1;
+      showRemaining = !!s.showRemaining;
+    });
     chrome.storage.onChanged.addListener(onStorageChanged);
   } catch (_) { /* contesto dell'estensione non disponibile */ }
 
@@ -241,7 +262,7 @@
 
   function icon(d) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('viewBox', '0 -960 960 960');
     svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
@@ -598,7 +619,7 @@
       host: null, ui: null, ac: new AbortController(),
       desiredRate: video.playbackRate, enforceStart: 0, enforceCount: 0,
       hideTimer: 0, clickTimer: 0, osdTimer: 0, poll: 0, toneTimer: 0, sampler: null, unreadable: false,
-      inPopup: false, iconStep: null,
+      inPopup: false, iconStep: null, thumbs: null,
       menuOpen: false, overBar: false, dragging: false, fullscreen: false, replacing: false,
     };
     lockScroll();
@@ -628,6 +649,7 @@
     s.desiredRate = video.playbackRate;
     s.filler = fillWindow(video, VIDEO_STYLE);
     resetSampler(s);
+    resetThumbs(s);
     // Se il player riscrive l'attributo style, riapplica i nostri stili.
     s.styleObserver = new MutationObserver(() => {
       if (!fillIntact(video)) forceStyles(video, VIDEO_STYLE);
@@ -639,11 +661,11 @@
     on('play', () => { syncPlay(s); poke(s); });
     on('pause', () => { syncPlay(s); poke(s); });
     on('ended', () => { syncPlay(s); poke(s); });
-    on('timeupdate', () => syncTime(s));
+    on('timeupdate', () => { syncTime(s); captureThumb(s); });
     on('seeking', () => syncTime(s));
     on('progress', () => syncTime(s));
     on('durationchange', () => syncTime(s));
-    on('loadedmetadata', () => { resetSampler(s); syncAll(s); });
+    on('loadedmetadata', () => { resetSampler(s); resetThumbs(s); syncAll(s); });
     on('emptied', () => syncAll(s));
     on('volumechange', () => syncVolume(s));
     on('ratechange', () => onRateChange(s));
@@ -651,6 +673,7 @@
 
   function detachVideo(s) {
     s.styleObserver.disconnect();
+    resetThumbs(s);
     s.vac.abort();
     s.filler.restore();
   }
@@ -808,18 +831,33 @@
     ui.exitTop.addEventListener('click', () => exit(), sig);
     ui.top = el('div', { class: 'top' }, ui.title, ui.exitTop);
 
-    ui.seek = el('input', { class: 'seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': t('uiSeekLabel') });
+    ui.seek = el('input', { class: 'seek', type: 'range', min: '0', max: String(SEEK_MAX), step: '1', value: '0', 'aria-label': t('uiSeekLabel') });
     ui.seek.addEventListener('pointerdown', () => { s.dragging = true; }, sig);
     ui.seek.addEventListener('input', () => {
       s.dragging = true;
       const range = timeRange(s.video);
       if (!range) return;
-      const pos = range.start + (ui.seek.value / 1000) * (range.end - range.start);
-      ui.seek.style.setProperty('--p', `${ui.seek.value / 10}%`);
+      const pos = range.start + (ui.seek.value / SEEK_MAX) * (range.end - range.start);
+      ui.seek.style.setProperty('--p', `${(ui.seek.value / SEEK_MAX) * 100}%`);
       seekTo(s, pos);
-      ui.time.textContent = range.live ? t('uiLive') : `${fmtTime(pos)} / ${fmtTime(range.end)}`;
+      ui.time.textContent = timeText(range, pos);
+      showPreview(s, ui.seek.value / SEEK_MAX);
     }, sig);
-    ui.seek.addEventListener('change', () => { s.dragging = false; syncTime(s); }, sig);
+    ui.seek.addEventListener('change', () => {
+      s.dragging = false;
+      syncTime(s);
+      if (!ui.seek.matches(':hover')) hidePreview(s);
+    }, sig);
+    ui.seek.addEventListener('pointermove', (e) => {
+      if (s.dragging) return;
+      // Stessa corrispondenza posizione → valore del cursore nativo, largo 13 px.
+      const box = ui.seek.getBoundingClientRect();
+      showPreview(s, clamp((e.clientX - box.left - 6.5) / (box.width - 13), 0, 1));
+    }, sig);
+    ui.seek.addEventListener('pointerleave', () => { if (!s.dragging) hidePreview(s); }, sig);
+    ui.thumb = el('div', { class: 'thumb hidden' });
+    ui.previewTime = el('div', { class: 'preview-time' });
+    ui.preview = el('div', { class: 'preview', 'aria-hidden': 'true' }, ui.thumb, ui.previewTime);
     ui.seek.addEventListener('pointerup', () => { s.dragging = false; }, sig);
 
     ui.play = button(t('uiPlayPauseTitle'), ICON.play, () => togglePlay(s));
@@ -831,7 +869,15 @@
       s.video.volume = Number(ui.vol.value);
       s.video.muted = s.video.volume === 0;
     }, sig);
-    ui.time = el('div', { class: 'time', text: '0:00 / 0:00' });
+    ui.time = el('button', { class: 'time', type: 'button', title: t('uiTimeToggleTitle'), text: '0:00 / 0:00' });
+    ui.time.addEventListener('click', () => {
+      const range = timeRange(s.video);
+      if (!range || range.live) return;
+      showRemaining = !showRemaining;
+      try { chrome.storage.local.set({ showRemaining }); } catch (_) {}
+      syncTime(s);
+      poke(s);
+    }, sig);
 
     ui.slower = button(t('uiSlowerTitle'), ICON.minus, () => stepSpeed(s, -1));
     ui.faster = button(t('uiFasterTitle'), ICON.plus, () => stepSpeed(s, 1));
@@ -859,7 +905,7 @@
     ui.exit = button(t('uiExitTitle'), ICON.close, () => exit());
 
     ui.bottom = el('div', { class: 'bottom' },
-      el('div', { class: 'seekrow' }, ui.seek),
+      el('div', { class: 'seekrow' }, ui.seek, ui.preview),
       el('div', { class: 'row' },
         ui.play, ui.back, ui.fwd, ui.mute, ui.vol, ui.time,
         el('div', { class: 'spacer' }),
@@ -921,6 +967,169 @@
     s.hideTimer = setTimeout(() => {
       if (session === s && !s.video.paused && !s.menuOpen && !s.overBar && !s.dragging) s.ui.wrap.classList.add('idle');
     }, HIDE_DELAY);
+  }
+
+  // ---- Tempo e miniatura sulla barra di avanzamento -----------------------------
+
+  function showPreview(s, p) {
+    const range = timeRange(s.video);
+    if (!range) return hidePreview(s);
+    const { preview, previewTime, seek, thumb } = s.ui;
+    const pos = range.start + p * (range.end - range.start);
+    previewTime.textContent = range.live ? `-${fmtTime(range.end - pos)}` : fmtTime(pos);
+    thumb.classList.toggle('hidden', range.live || !showThumb(s, pos));
+    const row = seek.offsetWidth;
+    const w = preview.offsetWidth;
+    preview.style.setProperty('left', `${clamp(6.5 + p * (row - 13) - w / 2, 0, Math.max(0, row - w))}px`);
+    preview.classList.add('show');
+    s.thumbs.pos = pos;
+  }
+
+  function hidePreview(s) {
+    s.thumbs.pos = null;
+    s.ui.preview.classList.remove('show');
+  }
+
+  // Origine delle miniature, dalla migliore:
+  // 1. YouTube: le anteprime già pronte che usa il suo stesso player;
+  // 2. file video diretto: un secondo elemento muto sullo stesso file, spostato al punto indicato;
+  // 3. altri stream: i fotogrammi raccolti durante la riproduzione (solo le parti già viste).
+  function resetThumbs(s) {
+    const old = s.thumbs;
+    if (old && old.clip) {
+      old.clip.removeAttribute('src');
+      old.clip.load();
+    }
+    if (s.ui) s.ui.thumb.replaceChildren();
+    if (s.ui) s.ui.thumb.style.setProperty('background-image', 'none');
+    s.thumbs = { pos: null, clip: null, clipReady: false, frames: new Map(), board: null, boardAsked: 0, sheets: new Map() };
+  }
+
+  function showThumb(s, pos) {
+    const v = s.video;
+    if (IS_YOUTUBE) {
+      requestStoryboard(s);
+      if (s.thumbs.board) return showSheet(s, pos);
+    } else if (isPlainFile(v)) {
+      return showClip(s, pos);
+    }
+    return showFrame(s, pos);
+  }
+
+  function sizeThumb(s, aspect) {
+    const w = Math.round(Math.min(THUMB_W, THUMB_H * aspect));
+    const h = Math.round(w / aspect);
+    s.ui.thumb.style.setProperty('width', `${w}px`);
+    s.ui.thumb.style.setProperty('height', `${h}px`);
+    return { w, h };
+  }
+
+  const isPlainFile = (v) => /^(https?|file):/.test(v.currentSrc) && !/\.(m3u8|mpd)([?#]|$)/i.test(v.currentSrc)
+    && !v.mediaKeys && v.videoWidth > 0 && v.seekable.length > 0 && v.seekable.end(v.seekable.length - 1) > 0;
+
+  function showClip(s, pos) {
+    const th = s.thumbs;
+    sizeThumb(s, s.video.videoWidth / s.video.videoHeight);
+    if (!th.clip) {
+      const clip = document.createElement('video');
+      th.clip = clip;
+      clip.muted = true;
+      clip.preload = 'metadata';
+      if (s.video.crossOrigin !== null) clip.crossOrigin = s.video.crossOrigin;
+      const seek = () => {
+        if (s.thumbs !== th || th.pos === null || clip.seeking) return;
+        if (th.clipReady && Math.abs(clip.currentTime - th.pos) < 0.1) return;
+        clip.currentTime = th.pos;
+      };
+      th.seekClip = seek;
+      clip.addEventListener('loadedmetadata', seek);
+      clip.addEventListener('seeked', () => {
+        if (!th.clipReady && s.thumbs === th) {
+          th.clipReady = true;
+          s.ui.thumb.replaceChildren(clip);
+        }
+        seek(); // il mouse si è mosso nel frattempo
+      });
+      clip.src = s.video.currentSrc;
+    }
+    th.pos = pos;
+    if (th.clip.readyState >= 1) th.seekClip();
+    return !th.clip.error;
+  }
+
+  const frameStep = (v) => Math.max(2, v.duration / 200);
+
+  function captureThumb(s) {
+    const v = s.video;
+    if (!s.thumbs || s.thumbs.board || document.hidden || v.seeking || v.mediaKeys || v.readyState < 2) return;
+    if (!v.videoWidth || !Number.isFinite(v.duration) || (!IS_YOUTUBE && isPlainFile(v))) return;
+    const key = Math.floor(v.currentTime / frameStep(v));
+    if (s.thumbs.frames.has(key)) return;
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = Math.max(1, Math.round((160 * v.videoHeight) / v.videoWidth));
+    try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); } catch (_) { return; }
+    s.thumbs.frames.set(key, c);
+  }
+
+  function showFrame(s, pos) {
+    const key = Math.floor(pos / frameStep(s.video));
+    const { frames } = s.thumbs;
+    const frame = frames.get(key) || frames.get(key - 1) || frames.get(key + 1);
+    if (!frame) return false;
+    sizeThumb(s, frame.width / frame.height);
+    if (s.ui.thumb.firstChild !== frame) s.ui.thumb.replaceChildren(frame);
+    return true;
+  }
+
+  async function requestStoryboard(s) {
+    const th = s.thumbs;
+    if (th.board || Date.now() - th.boardAsked < 2000) return;
+    th.boardAsked = Date.now();
+    const res = await send({ type: 'tm-storyboard' });
+    if (s.thumbs !== th || !res) return;
+    if (Math.abs(res.length - s.video.duration) > 3) return; // pubblicità o video non ancora aggiornato
+    th.board = parseStoryboard(res.spec, s.video.duration);
+    if (th.board && th.pos !== null) showPreview(s, th.pos / s.video.duration);
+  }
+
+  // "url|larg#alt#numero#colonne#righe#intervallo ms#nome#firma|..." — un livello per risoluzione, l'ultimo è il migliore.
+  function parseStoryboard(spec, duration) {
+    const [base, ...levels] = String(spec).split('|');
+    if (!/^https:\/\/i\d*\.ytimg\.com\/sb\//.test(base) || !levels.length) return null;
+    const n = levels.length - 1;
+    const [w, h, count, cols, rows, interval, name, sigh] = levels[n].split('#');
+    const board = { aspect: w / h, count: +count, cols: +cols, rows: +rows, interval: +interval / 1000 || duration / count };
+    if (!(board.aspect > 0 && board.count > 0 && board.cols > 0 && board.rows > 0 && board.interval > 0)) return null;
+    board.url = (sheet) => `${base.replace('$L', n).replace('$N', name).replace('$M', sheet)}&sigh=${encodeURIComponent(sigh)}`;
+    return board;
+  }
+
+  function showSheet(s, pos) {
+    const th = s.thumbs;
+    const b = th.board;
+    const index = Math.min(b.count - 1, Math.floor(pos / b.interval));
+    const perSheet = b.cols * b.rows;
+    const sheet = Math.floor(index / perSheet);
+    const cell = index % perSheet;
+    const url = b.url(sheet);
+    const { w, h } = sizeThumb(s, b.aspect);
+    let img = th.sheets.get(sheet);
+    if (!img) {
+      img = new Image();
+      img.addEventListener('load', () => {
+        if (s.thumbs === th && th.pos !== null) showPreview(s, th.pos / s.video.duration);
+      });
+      img.src = url;
+      th.sheets.set(sheet, img);
+    }
+    const style = s.ui.thumb.style;
+    s.ui.thumb.replaceChildren();
+    style.setProperty('background-image', img.complete && img.naturalWidth ? `url("${url}")` : 'none');
+    // L'ultimo foglio può avere meno righe: la scala parte dalla larghezza.
+    style.setProperty('background-size', `${w * b.cols}px auto`);
+    style.setProperty('background-position', `${-(cell % b.cols) * w}px ${-Math.floor(cell / b.cols) * h}px`);
+    return true;
   }
 
   // ---- Progresso sull'icona della finestra popup ---------------------------------
@@ -1088,6 +1297,13 @@
     s.ui.play.title = paused ? t('uiPlayTitle') : t('uiPauseTitle');
   }
 
+  // "1:28 / 1:34:39" oppure, dopo un clic sul tempo, "1:28 / -1:33:11".
+  function timeText(range, pos) {
+    if (range.live) return t('uiLive');
+    const total = showRemaining ? `-${fmtTime(Math.floor(range.end) - Math.floor(pos))}` : fmtTime(range.end);
+    return `${fmtTime(pos)} / ${total}`;
+  }
+
   function syncTime(s) {
     const v = s.video;
     const ui = s.ui;
@@ -1109,10 +1325,10 @@
       if (v.buffered.start(i) <= v.currentTime + 0.5) buffered = Math.max(buffered, v.buffered.end(i));
     }
     const b = clamp((buffered - range.start) / span, 0, 1);
-    ui.seek.value = String(Math.round(p * 1000));
+    ui.seek.value = String(Math.round(p * SEEK_MAX));
     ui.seek.style.setProperty('--p', `${p * 100}%`);
     ui.seek.style.setProperty('--b', `${b * 100}%`);
-    ui.time.textContent = range.live ? t('uiLive') : `${fmtTime(v.currentTime)} / ${fmtTime(range.end)}`;
+    ui.time.textContent = timeText(range, v.currentTime);
   }
 
   function syncVolume(s) {

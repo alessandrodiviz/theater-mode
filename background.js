@@ -217,6 +217,20 @@ const HANDLERS = {
     const bytes = new Uint8Array(await res.arrayBuffer());
     return { url: `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}` };
   },
+  // Anteprime della barra di avanzamento di YouTube: l'indirizzo è noto solo al player della pagina.
+  'tm-storyboard': async (msg, sender) => {
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId: sender.tab.id, frameIds: [sender.frameId] },
+      world: 'MAIN',
+      func: () => {
+        const player = document.getElementById('movie_player');
+        const data = player && player.getPlayerResponse && player.getPlayerResponse();
+        const board = data && data.storyboards && data.storyboards.playerStoryboardSpecRenderer;
+        return board ? { spec: board.spec, length: Number(data.videoDetails.lengthSeconds) } : null;
+      },
+    });
+    return res && res.result;
+  },
   'tm-window-state': async (msg, sender) => {
     const w = await chrome.windows.get(sender.tab.windowId);
     return { fullscreen: w.state === 'fullscreen' };

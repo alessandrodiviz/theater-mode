@@ -30,6 +30,9 @@ Il loro colore segue il video sottostante: bianchi sulle scene scure o miste, sc
 permette di leggere i pixel (DRM, file video di un altro dominio) restano bianchi su una sfumatura più scura.
 Mentre la finestra popup è aperta, la sua icona nella barra di Windows mostra un anello con l'avanzamento del video,
 visibile anche a finestra ridotta (non per le dirette né sui siti che vietano icone personalizzate).
+Un clic sul tempo alterna durata totale e tempo rimanente; la scelta viene ricordata.
+Passando il mouse sulla barra di avanzamento compaiono il tempo esatto e una miniatura: su YouTube dalle anteprime del
+suo player, sui file video diretti dal file stesso, negli altri casi solo per le parti già viste (mai con DRM).
 Le scorciatoie da tastiera sono elencate nella pagina delle opzioni.
 
 ### Opzioni
@@ -51,6 +54,9 @@ Dal menu dell'estensione → **Opzioni**:
 Si sposta l'intera scheda invece di copiare il video in una nuova pagina: così continuano a funzionare
 stream MSE/HLS/DASH, video protetti da DRM, sessioni di login e la posizione di riproduzione, cose che
 un nuovo `<video src>` in un'altra finestra non potrebbe riprodurre.
+
+Le icone dei controlli sono [Material Symbols Rounded](https://github.com/google/material-design-icons) di Google
+(Material Design 3), con licenza Apache 2.0.
 
 ## Pubblicazione sul Chrome Web Store
 

@@ -66,6 +66,10 @@
     "message": "Unmute (M)",
     "description": "Tooltip of the audio button while sound is muted."
   },
+  "uiTimeToggleTitle": {
+    "message": "Show total or remaining time",
+    "description": "Tooltip of the time label: clicking switches between total duration and remaining time."
+  },
   "uiVolumeLabel": {
     "message": "Volume",
     "description": "Accessible label of the volume slider."
